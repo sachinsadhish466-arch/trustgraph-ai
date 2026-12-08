@@ -651,9 +651,101 @@ def get_account_network(
     )
 
 
+@router.get("/claims/{claim_id}/network", tags=["Graph Intelligence", "Insurance"])
+def get_claim_network(
+    claim_id: str,
+    depth: int = Query(default=2, ge=1, le=3),
+    limit: int = Query(default=80, ge=10, le=200),
+    user: AuthenticatedUser = Depends(require_permission("read:all")),
+):
+    return get_graph_store().get_entity_network(
+        tenant_id=user.tenant_id,
+        entity_id=claim_id,
+        depth=depth,
+        limit=limit,
+    )
+
+
 @router.get("/graph/suspicious-networks", tags=["Graph Intelligence"])
 def get_suspicious_networks(user: AuthenticatedUser = Depends(require_permission("read:all"))):
     return get_graph_store().detect_suspicious_networks(user.tenant_id)
+
+
+@router.get("/graph/communities", tags=["Graph Intelligence"])
+def get_graph_communities(
+    top_k: int = Query(default=12, ge=3, le=30),
+    user: AuthenticatedUser = Depends(require_permission("read:all")),
+):
+    return get_graph_store().get_communities_and_centrality(user.tenant_id, top_k=top_k)
+
+
+@router.get("/accounts/{account_id}/intelligence", tags=["Banking", "Graph Intelligence"])
+def get_account_intelligence(
+    account_id: str,
+    user: AuthenticatedUser = Depends(require_permission("read:all")),
+    db: Session = Depends(get_db),
+):
+    txs = list_recent_transactions(db, tenant_id=user.tenant_id, account_token=account_id, limit=50)
+    outbound = [t for t in txs if t.sender_account_token == account_id]
+    inbound = [t for t in txs if t.receiver_account_token == account_id]
+    cases = (
+        db.query(InvestigationCase)
+        .filter(
+            InvestigationCase.tenant_id == user.tenant_id,
+            InvestigationCase.subject_token == account_id,
+        )
+        .order_by(desc(InvestigationCase.created_at))
+        .limit(20)
+        .all()
+    )
+    graph = get_graph_store()
+    network = graph.get_entity_network(tenant_id=user.tenant_id, entity_id=account_id, depth=2, limit=60)
+    similar = graph.get_similar_accounts_node2vec(user.tenant_id, account_id, top_k=6)
+    devices = sorted({t.device_token for t in outbound if t.device_token})
+    ips = sorted({t.ip_token for t in outbound if t.ip_token})
+
+    return {
+        "account_token": account_id,
+        "summary": {
+            "total_transactions": len(txs),
+            "outbound_count": len(outbound),
+            "inbound_count": len(inbound),
+            "outbound_volume": round(sum(t.amount for t in outbound), 2),
+            "inbound_volume": round(sum(t.amount for t in inbound), 2),
+            "unique_counterparties": len(
+                {t.receiver_account_token for t in outbound} | {t.sender_account_token for t in inbound}
+            ),
+            "devices_observed": devices,
+            "ips_observed": ips,
+            "linked_cases_count": len(cases),
+        },
+        "graph_summary": network["summary"],
+        "node2vec_similar_accounts": similar,
+        "linked_cases": [
+            {
+                "case_id": c.case_id,
+                "title": c.title,
+                "priority": c.priority,
+                "status": c.status,
+                "risk_score": c.risk_score,
+            }
+            for c in cases
+        ],
+        "recent_transactions": [
+            {
+                "transaction_id": t.transaction_id,
+                "timestamp": t.timestamp,
+                "direction": "OUTBOUND" if t.sender_account_token == account_id else "INBOUND",
+                "counterparty": (
+                    t.receiver_account_token if t.sender_account_token == account_id else t.sender_account_token
+                ),
+                "amount": t.amount,
+                "transaction_type": t.transaction_type,
+                "beneficiary_age": t.beneficiary_age,
+            }
+            for t in txs[:20]
+        ],
+    }
 
 
 # ------------------------------------------------------------------------------

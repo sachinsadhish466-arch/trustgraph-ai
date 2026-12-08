@@ -1,5 +1,6 @@
 """Reproducible latency and throughput performance benchmarks."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import time
 
@@ -38,14 +39,40 @@ def test_scoring_graph_and_rag_latency_benchmarks(client):
     avg_score_ms = sum(latencies_ms) / len(latencies_ms)
     assert avg_score_ms < 500.0  # Sub-500ms per scoring call including DB+SHAP+Graph
 
-    # 2. Graph traversal latency
+    # 2. Concurrent scoring requests benchmark
+    def _score_one(idx: int) -> int:
+        r = client.post(
+            "/api/v1/transactions/score",
+            json={
+                "transaction_id": f"tx_conc_{idx}",
+                "timestamp": (base_ts + timedelta(minutes=10 + idx)).isoformat(),
+                "sender_account_token": f"acct_conc_s_{idx % 4}",
+                "receiver_account_token": "acct_conc_r_1",
+                "amount": 4500.0 + idx * 50.0,
+                "currency": "INR",
+                "transaction_type": "UPI_P2P",
+                "payment_channel": "MOBILE_APP",
+                "device_token": "dev_conc_1",
+                "ip_token": "ip_conc_1",
+                "beneficiary_age": 45,
+                "transaction_status": "COMPLETED",
+            },
+            headers=hdrs,
+        )
+        return r.status_code
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        statuses = list(pool.map(_score_one, range(8)))
+    assert all(s == 200 for s in statuses)
+
+    # 3. Graph traversal latency
     t0 = time.perf_counter()
     g_resp = client.get("/api/v1/accounts/acct_perf_r_1/network", headers=hdrs)
     graph_ms = (time.perf_counter() - t0) * 1000.0
     assert g_resp.status_code == 200
     assert graph_ms < 250.0
 
-    # 3. RAG knowledge base & Copilot response latency
+    # 4. RAG knowledge base & Copilot response latency
     t0 = time.perf_counter()
     rag_resp = client.get("/api/v1/knowledge-base?q=money+mule+velocity+rbi", headers=hdrs)
     rag_ms = (time.perf_counter() - t0) * 1000.0

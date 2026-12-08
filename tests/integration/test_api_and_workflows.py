@@ -229,3 +229,72 @@ def test_csv_ingestion_and_model_registry(client):
     assert client.get("/health/live").status_code == 200
     assert client.get("/health/ready").status_code == 200
     assert client.get("/metrics").status_code == 200
+
+    # Verify graph communities & account intelligence endpoints
+    comm_resp = client.get("/api/v1/graph/communities", headers=analyst_hdrs)
+    assert comm_resp.status_code == 200
+    assert "top_pagerank" in comm_resp.json()
+
+    acct_intel = client.get("/api/v1/accounts/acct_0485/intelligence", headers=analyst_hdrs)
+    assert acct_intel.status_code == 200
+    assert "node2vec_similar_accounts" in acct_intel.json()
+
+    # Verify claims network endpoint
+    clm_net = client.get("/api/v1/claims/clm_e2e_002/network", headers=analyst_hdrs)
+    assert clm_net.status_code == 200
+    assert clm_net.json()["summary"]["node_count"] >= 1
+
+
+def test_model_promotion_gate_and_rollback(client):
+    from backend.core.database import SessionLocal
+    from backend.domain.models import ModelRegistryRecord
+
+    risk_hdrs = auth_headers(client, "riskmanager@trustgraph.ai", "TrustGraph@RiskMgr1")
+    db = SessionLocal()
+    try:
+        # Insert a blocked candidate (failed >85% gate) and a passing older version
+        blocked = ModelRegistryRecord(
+            domain="banking",
+            model_name="banking_fraud",
+            algorithm="TestCandidate",
+            version="v0.0.1-failed",
+            stage="REJECTED",
+            metrics={"comparisons": {"hybrid_graph_ml": {"accuracy": 0.72}}},
+            artifact_path="ml/artifacts/nonexistent.joblib",
+            promotion_gate_passed=False,
+        )
+        passing_v2 = ModelRegistryRecord(
+            domain="banking",
+            model_name="banking_fraud",
+            algorithm="Hybrid",
+            version="v1.0.1-candidate",
+            stage="STAGING",
+            metrics={"comparisons": {"hybrid_graph_ml": {"accuracy": 0.95}}},
+            artifact_path="ml/artifacts/banking_fraud_v1.0.0.joblib",
+            promotion_gate_passed=True,
+        )
+        db.add_all([blocked, passing_v2])
+        db.commit()
+        db.refresh(blocked)
+        db.refresh(passing_v2)
+        blocked_id, pass_id = blocked.model_id, passing_v2.model_id
+    finally:
+        db.close()
+
+    # Promotion of failing model must be blocked (400)
+    r_block = client.post(
+        f"/api/v1/models/{blocked_id}/promote",
+        json={"stage": "APPROVED", "reason": "Test blocked gate"},
+        headers=risk_hdrs,
+    )
+    assert r_block.status_code == 400
+
+    # Promote passing candidate -> archives previous version and records rollback_from_version
+    r_ok = client.post(
+        f"/api/v1/models/{pass_id}/promote",
+        json={"stage": "APPROVED", "reason": "Promote validated candidate"},
+        headers=risk_hdrs,
+    )
+    assert r_ok.status_code == 200
+    assert r_ok.json()["stage"] == "APPROVED"
+    assert r_ok.json()["rollback_from_version"] is not None

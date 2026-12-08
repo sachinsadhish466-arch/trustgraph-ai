@@ -17,7 +17,10 @@ Interactive OpenAPI documentation is available at `/docs` and `/redoc` when the 
 
 ## Graph Intelligence
 - `GET /api/v1/accounts/{account_id}/network?depth=2&limit=80` — Entity neighborhood subgraph.
+- `GET /api/v1/accounts/{account_id}/intelligence` — Behavioral velocity, counterparties, linked cases & Node2Vec similar peers.
+- `GET /api/v1/claims/{claim_id}/network?depth=2&limit=80` — Insurance claim relationship subgraph.
 - `GET /api/v1/graph/suspicious-networks` — Mule hubs, circular 3-hop flows, shared devices, insurance payment clusters.
+- `GET /api/v1/graph/communities` — PageRank centrality hubs, betweenness bridges, and modularity communities.
 
 ## Investigation Case Management & Copilot
 - `GET /api/v1/cases` — List cases filtered by `domain`, `status`, `priority`.

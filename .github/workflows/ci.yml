@@ -37,4 +37,5 @@ jobs:
         working-directory: apps/web
         run: |
           npm ci
+          npm audit --audit-level=critical
           npm run build

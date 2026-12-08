@@ -9,6 +9,7 @@ import faiss
 import numpy as np
 
 from rag.knowledge_base.documents import POLICY_DOCUMENTS
+from rag.retrieval.base import VectorStoreAdapter
 
 _TOKEN_RE = re.compile(r"[a-z0-9_]+")
 EMBED_DIM = 384
@@ -32,7 +33,7 @@ def _deterministic_embed(text: str) -> np.ndarray:
     return vec
 
 
-class PolicyVectorStore:
+class PolicyVectorStore(VectorStoreAdapter):
     """FAISS inner-product index over official regulatory and governance documents."""
 
     def __init__(self, documents: list[dict[str, Any]] | None = None) -> None:

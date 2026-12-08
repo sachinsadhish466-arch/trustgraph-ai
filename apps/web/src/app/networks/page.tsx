@@ -6,9 +6,11 @@ import { apiFetch } from "@/lib/api";
 
 export default function SuspiciousNetworksPage() {
   const [data, setData] = useState<any | null>(null);
+  const [commData, setCommData] = useState<any | null>(null);
 
   useEffect(() => {
     apiFetch("/graph/suspicious-networks").then(setData);
+    apiFetch("/graph/communities").then(setCommData);
   }, []);
 
   if (!data) {
@@ -98,6 +100,39 @@ export default function SuspiciousNetworksPage() {
           </div>
         </div>
       </div>
+
+      {commData && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-3">
+            <h2 className="text-sm font-semibold">PageRank Centrality Hubs</h2>
+            <div className="space-y-2 text-xs">
+              {(commData.top_pagerank || []).slice(0, 8).map((p: any) => (
+                <div key={p.entity_id} className="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-navy-950">
+                  <span className="font-mono font-semibold">{p.entity_id} ({p.entity_type})</span>
+                  <span>PR: {p.pagerank} · Deg {p.degree}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-3">
+            <h2 className="text-sm font-semibold">Modularity Detected Graph Communities</h2>
+            <div className="space-y-2 text-xs">
+              {(commData.communities || []).slice(0, 6).map((c: any) => (
+                <div key={c.community_id} className="p-2.5 rounded bg-slate-50 dark:bg-navy-950">
+                  <div className="flex justify-between font-semibold">
+                    <span>{c.community_id}</span>
+                    <span>{c.size} nodes · Density {c.density}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-mono mt-1 truncate">
+                    {c.sample_members.join(", ")}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

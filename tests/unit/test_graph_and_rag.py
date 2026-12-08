@@ -67,3 +67,41 @@ def test_faiss_policy_retrieval_with_metadata():
         assert "publication_date" in r
         assert "version" in r
         assert "source" in r
+
+
+def test_graph_centrality_communities_and_node2vec():
+    from ml.banking import extract_banking_batch_features
+    from ml.features.batch_etl import run_batch_feature_etl
+    from ml.lending import verify_fairness_governance
+    from database.seed.generators import generate_banking_dataset
+
+    assert verify_fairness_governance() is True
+
+    g = GraphIntelligenceStore()
+    tid = "tenant-node2vec-test"
+    now = datetime.now(timezone.utc)
+    for idx in range(6):
+        g.ingest_transaction(
+            tenant_id=tid,
+            transaction_id=f"tx_nv_{idx}",
+            sender=f"acct_nv_s_{idx % 3}",
+            receiver=f"acct_nv_r_{(idx + 1) % 3}",
+            amount=15000.0,
+            timestamp=now,
+            transaction_type="UPI_P2P",
+            payment_channel="MOBILE_APP",
+            device_token="dev_nv_1",
+            mirror_neo4j=False,
+        )
+    comm = g.get_communities_and_centrality(tid, top_k=5)
+    assert len(comm["top_pagerank"]) >= 3
+    assert len(comm["communities"]) >= 1
+
+    sim = g.get_similar_accounts_node2vec(tid, "acct_nv_s_0", top_k=3)
+    assert len(sim) >= 1
+    assert "embedding_similarity" in sim[0]
+
+    sample_df = generate_banking_dataset(n_transactions=60, seed=7)
+    etl_res = run_batch_feature_etl(domain="banking", df=sample_df)
+    assert etl_res["rows_processed"] == 60
+    assert len(extract_banking_batch_features(sample_df)) == 60

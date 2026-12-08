@@ -32,6 +32,7 @@ const NAV_GROUPS = [
       { href: "/", label: "Executive Overview", icon: BarChart3 },
       { href: "/banking", label: "Banking Risk", icon: Landmark },
       { href: "/banking/transactions", label: "Transaction Monitoring", icon: Activity },
+      { href: "/banking/accounts", label: "Account Intelligence", icon: Users },
       { href: "/cases", label: "AML Investigation", icon: ShieldAlert },
     ],
   },

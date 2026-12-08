@@ -60,6 +60,7 @@ docker compose up -d --build
 
 ## Documentation Index
 - [Architecture](docs/ARCHITECTURE.md)
+- [Development Progress & Audit](docs/DEVELOPMENT_PROGRESS.md)
 - [Product Requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Banking Use Cases](docs/BANKING_USE_CASES.md)
 - [Insurance Use Cases](docs/INSURANCE_USE_CASES.md)

@@ -1,0 +1,37 @@
+{
+  "title": "TRUSTGRAPH AI — Platform & Risk Observability",
+  "uid": "trustgraph-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "HTTP Requests / sec",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "rate(trustgraph_http_requests_total[1m])", "legendFormat": "{{method}} {{path}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Risk Scoring Events by Domain & Band",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "trustgraph_risk_scoring_total", "legendFormat": "{{domain}} - {{risk_band}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Scoring P95 Latency (seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "histogram_quantile(0.95, rate(trustgraph_risk_scoring_duration_seconds_bucket[5m]))", "legendFormat": "{{domain}}" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Investigation Cases Created",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "expr": "sum(trustgraph_cases_created_total) by (domain, priority)", "legendFormat": "{{domain}} ({{priority}})" }]
+    }
+  ]
+}

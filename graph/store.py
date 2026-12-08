@@ -9,6 +9,10 @@ import networkx as nx
 
 from backend.core.config import get_settings
 from backend.core.logging import get_logger
+from graph.algorithms.analytics import (
+    compute_centrality_and_communities,
+    compute_node2vec_similar_entities,
+)
 from graph.entities.schema import EntityType, RelationType
 from graph.queries.cypher import (
     CONSTRAINTS_CYPHER,
@@ -567,6 +571,18 @@ class GraphIntelligenceStore:
                     "total_edges": g.number_of_edges(),
                 },
             }
+
+    def get_communities_and_centrality(self, tenant_id: str, top_k: int = 12) -> dict[str, Any]:
+        """Compute PageRank, betweenness centrality, and Louvain/modularity communities."""
+        with self._lock:
+            g = self._graphs[tenant_id]
+            return compute_centrality_and_communities(g, top_k=top_k)
+
+    def get_similar_accounts_node2vec(self, tenant_id: str, account_id: str, top_k: int = 6) -> list[dict[str, Any]]:
+        """Retrieve structurally similar accounts using Node2Vec-style random-walk embeddings."""
+        with self._lock:
+            g = self._graphs[tenant_id]
+            return compute_node2vec_similar_entities(g, target_entity_id=account_id, top_k=top_k)
 
     def sync_from_db(self, db, tenant_id: str) -> None:
         """Rebuild tenant graph state from persisted database records."""
