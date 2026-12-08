@@ -1,0 +1,15 @@
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+apps/web/node_modules/
+apps/web/.next/
+data/
+mlruns/
+ml/artifacts/*.joblib
+ml/artifacts/*.json
+monitoring/reports/*.html
+monitoring/reports/*.json
+logs/
+.env

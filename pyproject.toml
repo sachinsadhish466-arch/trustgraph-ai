@@ -1,0 +1,13 @@
+[project]
+name = "trustgraph-ai"
+version = "1.0.0"
+description = "TRUSTGRAPH AI — Enterprise Fraud Intelligence & Risk Decision Platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

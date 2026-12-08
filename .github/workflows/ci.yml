@@ -1,0 +1,40 @@
+name: TRUSTGRAPH AI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-and-ml-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run database migrations and ML training gate
+        run: |
+          python -m alembic upgrade head
+          python -m scripts.train_all
+          python -m scripts.generate_evaluation_report
+      - name: Run full pytest suite (Unit, Integration, Security, Performance)
+        run: python -m pytest -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & build Next.js frontend
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
