@@ -19,7 +19,9 @@ apps/web/.env*.local
 
 # Environment & Data
 .env
-data/
+data/*
+!data/manifests/
+!data/manifests/*.json
 ml/artifacts/*.joblib
 ml/artifacts/*.json
 !ml/artifacts/.gitkeep
