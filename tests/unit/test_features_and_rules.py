@@ -126,3 +126,39 @@ def test_rules_engine_and_promotion_gate():
     m = compute_classification_metrics([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9], threshold=0.5)
     assert m["accuracy"] == 1.0
     assert m["roc_auc"] == 1.0
+
+
+def test_leakage_audit_zero_fraud_entity_overlap(tmp_path):
+    from scripts.run_leakage_audit import run_leakage_audit
+
+    audit = run_leakage_audit(output_dir=str(tmp_path))
+    for section in ("banking_fraud_overlap", "insurance_fraud_overlap", "lending_anomaly_overlap"):
+        assert section in audit
+        for col, stats in audit[section].items():
+            assert stats["fraud_entity_overlap"] == 0, f"Leakage overlap detected in {section}.{col}"
+
+
+def test_credit_default_model_separated_from_fraud():
+    import numpy as np
+    from ml.lending.credit_risk import train_credit_default_model
+
+    rng = np.random.default_rng(42)
+    n = 300
+    ext2 = rng.uniform(0.1, 0.9, size=n)
+    cred = rng.uniform(50000, 600000, size=n)
+    inc = rng.uniform(40000, 200000, size=n)
+    # Deterministic monotonic repayment stress target (clearly separated from fraud labels)
+    target = ((ext2 < 0.35) & ((cred / inc) > 2.2)).astype(int)
+    df = pd.DataFrame(
+        {
+            "AMT_INCOME_TOTAL": inc,
+            "AMT_CREDIT": cred,
+            "AMT_ANNUITY": cred * 0.06,
+            "EXT_SOURCE_2": ext2,
+            "DAYS_EMPLOYED": -rng.integers(100, 3000, size=n),
+            "TARGET": target,
+        }
+    )
+    metrics = train_credit_default_model(df)
+    assert "accuracy" in metrics and "roc_auc" in metrics
+    assert 0.0 <= metrics["accuracy"] <= 1.0

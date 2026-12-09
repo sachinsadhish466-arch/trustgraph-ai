@@ -1,7 +1,7 @@
 # TRUSTGRAPH AI — Development Progress & Repository Audit
 
-**Last Updated:** 2026-12-08  
-**Status:** Active Development — Production-Oriented Verification & Gap Closure
+**Last Updated:** 2026-12-09  
+**Status:** Active Development — External Dataset Validation, Leakage Remediation & Production Hardening
 
 ---
 
@@ -35,3 +35,4 @@
 - [x] Gap-Closure Milestone 4: Standalone Redpanda/Kafka consumer worker (`streaming/consumers/worker.py`), producers, schemas, and `VectorStoreAdapter` abstraction.
 - [x] Gap-Closure Milestone 5: Dedicated Account Intelligence UI (`/banking/accounts`), Next.js patched to `15.5.12` (CVE-2025-66478), and auto-provisioned Grafana Prometheus datasource + dashboard.
 - [x] Gap-Closure Milestone 6: Expanded test suite (16 tests across unit/integration/security/performance), CI critical audit check, README sync, Docker verification, and GitHub push.
+- [x] Industry Upgrade Milestone 7: Initial audit (`docs/INITIAL_REPOSITORY_AUDIT.md`), external dataset manager (`scripts/download_datasets.py`, `validate_datasets.py`, `build_dataset_manifest.py`), critical leakage audit & disjoint entity/network remediation (`docs/DATA_LEAKAGE_AUDIT.md` -> `0` fraud-entity overlap), train-only IsolationForest normalization bounds, separated Credit Default module (`ml/lending/credit_risk.py`), external & split-isolated benchmarks (`ml/training/external_benchmarks.py`), GNOTHEIA v2 FAISS RAG integration (`GnotheiaContextStore`), and refreshed Markdown/PDF evaluation reports (`docs/ML_EVALUATION.md`, `docs/TRUSTGRAPH_AI_Evaluation_Report.pdf`).

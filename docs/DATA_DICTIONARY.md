@@ -49,3 +49,27 @@ All identifiers in TRUSTGRAPH AI are synthetic tokenized strings. Raw PAN, Aadha
 | `bank_account_token` | string | Tokenized disbursement bank account |
 | `introducer_token` | string \| null | Tokenized DSA / introducer |
 | `document_hashes` | list[str] | SHA-256 hashes of KYC/income documents |
+
+## 4. External & Research Benchmark Datasets (Local Data Store)
+All external datasets live under `data/` (excluded from Git via `.gitignore`; checksums and metadata tracked in `data/manifests/datasets.json`).
+
+### 4.1 IBM AMLSim Scenarios (`data/raw/banking/amlsim/{20K_cycle200,20K_fanin200,20K_fanin200cycle200}`)
+- `nodes.csv` (`20,000` rows per scenario): `nodeid`, `isFraud` (`bool`), `init_balance` (`float`), `fraudStep` (`int`)
+- `transactions.csv` (`117,805`–`120,558` rows per scenario): `sourceNodeId`, `targetNodeId`, `value`, `time`
+
+### 4.2 GNOTHEIA Synthetic Insurance (`data/raw/insurance/gnotheia/v2/train.parquet`, 2,305 rows)
+- `id`: Scenario ID
+- `note`: Claim scenario taxonomy description
+- `data`: Nested dict containing `claim` (`claimId`, `damagedDescription`, `dateOfLoss`, `lossSummary`), `policy`, `rules` (eligibility & consistency rule list), and `contextDocuments` (`extractedDocumentId`, `extractedDocumentContent`)
+
+### 4.3 MobeenFatimaa Synthetic Insurance Claims (`data/raw/insurance/generated/insurance_claims_100k.parquet`, 100,000 rows x 62 cols)
+- **Target**: `fraudulent` (`"Yes"` / `"No"`, ~20.0% positive)
+- **Excluded Post-Decision Leakage & Protected Fields** (strictly dropped before training): `claim_status`, `approved_amount`, `payout_amount`, `fraud_risk_score`, `age`, `gender`, `marital_status`, `customer_name`, plus IDs (`claim_id`, `policy_id`, `customer_id`).
+
+### 4.4 FreeInsuranceClaims100M Sample (`data/samples/free_insurance_100m/sample_2000.parquet`, 2,000 rows, CC-BY-NC-4.0)
+- `claim_filed_date`, `incident_date`, `claim_type`, `state`, `policyholder_tenure_years`, `previous_claims_count`, `claim_amount`, `deductible`, and `is_fraud_flagged_ground_truth` (`8.25%` fraud in test slice).
+
+### 4.5 Separated Credit Default Schema (`ml/lending/credit_risk.py`)
+Strictly isolated from `lending_anomaly` application fraud:
+- **Target**: `TARGET` (`1` = repayment difficulty / default)
+- **Allowed Repayment Features (`CREDIT_DEFAULT_FEATURE_ALLOWLIST`)**: `amt_income_total`, `amt_credit`, `amt_annuity`, `amt_goods_price`, `credit_to_income_ratio`, `annuity_to_income_ratio`, `ext_source_1`, `ext_source_2`, `ext_source_3`, `days_employed_abs`.

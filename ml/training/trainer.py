@@ -219,14 +219,15 @@ def _train_and_compare_task(
         y_test, lgb_tab.predict_proba(X_test[tab_cols])[:, 1], threshold=tab_thresh
     )
 
-    # 6. Isolation Forest (fit on legitimate training rows only)
+    # 6. Isolation Forest (fit on legitimate training rows only; bounds strictly from train)
     X_train_legit = X_train_sc[y_train == 0]
     iso = IsolationForest(n_estimators=150, contamination=0.12, random_state=42)
     iso.fit(X_train_legit if len(X_train_legit) >= 50 else X_train_sc)
+    raw_iso_train = -iso.decision_function(X_train_sc)
     raw_iso_val = -iso.decision_function(X_val_sc)
     raw_iso_test = -iso.decision_function(X_test_sc)
-    iso_min = float(np.percentile(raw_iso_val, 2))
-    iso_max = float(np.percentile(raw_iso_val, 98))
+    iso_min = float(np.percentile(raw_iso_train, 2))
+    iso_max = float(np.percentile(raw_iso_train, 98))
     iso_span = max(iso_max - iso_min, 1e-6)
     iso_val_norm = np.clip((raw_iso_val - iso_min) / iso_span, 0.0, 1.0)
     iso_test_norm = np.clip((raw_iso_test - iso_min) / iso_span, 0.0, 1.0)

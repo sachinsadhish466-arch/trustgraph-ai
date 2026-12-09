@@ -1,0 +1,143 @@
+{
+  "synthetic_banking": {
+    "dataset": "synthetic_banking",
+    "evaluated_at": "2026-12-09T04:32:56.995970+00:00",
+    "row_count": 2000,
+    "column_count": 15,
+    "missing_value_columns": {
+      "merchant_token": 1497
+    },
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 20,
+    "class_balance": {
+      "0": 0.84,
+      "1": 0.16
+    },
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "synthetic_insurance": {
+    "dataset": "synthetic_insurance",
+    "evaluated_at": "2026-12-09T04:32:57.143518+00:00",
+    "row_count": 1200,
+    "column_count": 16,
+    "missing_value_columns": {},
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 12,
+    "class_balance": {
+      "0": 0.8192,
+      "1": 0.1808
+    },
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "synthetic_lending": {
+    "dataset": "synthetic_lending",
+    "evaluated_at": "2026-12-09T04:32:57.267642+00:00",
+    "row_count": 1200,
+    "column_count": 12,
+    "missing_value_columns": {
+      "introducer_token": 321
+    },
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 12,
+    "class_balance": {
+      "0": 0.84,
+      "1": 0.16
+    },
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "gnotheia_v1": {
+    "dataset": "gnotheia_v1",
+    "evaluated_at": "2026-12-09T04:32:57.517053+00:00",
+    "row_count": 863,
+    "column_count": 3,
+    "missing_value_columns": {},
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 0,
+    "class_balance": {},
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "gnotheia_v2": {
+    "dataset": "gnotheia_v2",
+    "evaluated_at": "2026-12-09T04:32:58.013928+00:00",
+    "row_count": 2305,
+    "column_count": 3,
+    "missing_value_columns": {},
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 0,
+    "class_balance": {},
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "free_insurance_sample": {
+    "dataset": "free_insurance_sample",
+    "evaluated_at": "2026-12-09T04:32:58.104898+00:00",
+    "row_count": 2000,
+    "column_count": 13,
+    "missing_value_columns": {
+      "days_to_resolution": 158
+    },
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 0,
+    "class_balance": {},
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "amlsim_20k_fanin_cycle_tx": {
+    "dataset": "amlsim_20k_fanin_cycle_tx",
+    "evaluated_at": "2026-12-09T04:32:58.196610+00:00",
+    "row_count": 50000,
+    "column_count": 4,
+    "missing_value_columns": {},
+    "duplicate_rows": 419,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 0,
+    "class_balance": {},
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "amlsim_20k_fanin_cycle_nodes": {
+    "dataset": "amlsim_20k_fanin_cycle_nodes",
+    "evaluated_at": "2026-12-09T04:32:58.248665+00:00",
+    "row_count": 20000,
+    "column_count": 4,
+    "missing_value_columns": {},
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 0,
+    "class_balance": {},
+    "pandera_passed": true,
+    "pandera_errors": []
+  },
+  "insurance_generated_100k": {
+    "dataset": "insurance_generated_100k",
+    "evaluated_at": "2026-12-09T04:33:02.270257+00:00",
+    "row_count": 100000,
+    "column_count": 62,
+    "missing_value_columns": {},
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "invalid_amounts": 0,
+    "p99_amount_outliers": 0,
+    "class_balance": {},
+    "pandera_passed": true,
+    "pandera_errors": []
+  }
+}

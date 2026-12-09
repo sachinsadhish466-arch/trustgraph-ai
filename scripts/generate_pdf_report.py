@@ -206,6 +206,83 @@ def generate_pdf_report(out_pdf: str = "docs/TRUSTGRAPH_AI_Evaluation_Report.pdf
         pdf.savefig(fig)
         plt.close(fig)
 
+        # ------------------------------------------------------------------
+        # PAGE 4: External Dataset Benchmarks & Split-Isolated Holdout
+        # ------------------------------------------------------------------
+        ext_path = Path("reports/leakage_audit/external_benchmarks.json")
+        if ext_path.exists():
+            ext = json.loads(ext_path.read_text(encoding="utf-8"))
+            fig = plt.figure(figsize=(11, 8.5))
+            fig.patch.set_facecolor("white")
+            fig.text(
+                0.05,
+                0.94,
+                "TRUSTGRAPH AI — External Dataset Benchmarks & Leakage-Free Validation",
+                fontsize=14,
+                fontweight="bold",
+                color="#0d1f3a",
+            )
+            fig.text(
+                0.05,
+                0.908,
+                "Includes IBM AMLSim Cross-Network, External Insurance 100K (Pre-Decision & Hardened Ablation), FreeInsurance Sample, and Split-Isolated Holdout",
+                fontsize=8.2,
+                color="#475569",
+            )
+
+            iso = ext.get("split_isolated_unseen_network", {})
+            if iso:
+                ax_iso = fig.add_axes([0.05, 0.56, 0.90, 0.30])
+                iso_cols = ["Task", "Test N", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "PR-AUC", "Brier", "Gate"]
+                iso_rows = []
+                for tname, tinfo in iso.items():
+                    m = tinfo["metrics"]
+                    iso_rows.append([
+                        tname,
+                        str(tinfo["split_size"]),
+                        f"{m['accuracy']*100:.2f}%",
+                        f"{m['precision']*100:.2f}%",
+                        f"{m['recall']*100:.2f}%",
+                        f"{m['f1_score']*100:.2f}%",
+                        f"{m['roc_auc']:.4f}",
+                        f"{m['pr_auc']:.4f}",
+                        f"{m['brier_score']:.4f}",
+                        "PASSED" if tinfo["gate_passed"] else "BLOCKED",
+                    ])
+                _render_table(ax_iso, iso_cols, iso_rows, "4. Split-Isolated Unseen-Network Holdout (Zero Entity Overlap & Zero History Carry-Over)", font_size=7.8)
+
+            ext_cols = ["Benchmark (LightGBM)", "Test N", "Pos Rate", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "Gate"]
+            ext_rows = []
+            for bname, binfo in ext.items():
+                if not isinstance(binfo, dict) or "comparisons" not in binfo:
+                    continue
+                lgb = binfo["comparisons"]["lightgbm"]
+                ext_rows.append([
+                    bname,
+                    str(binfo["split_sizes"]["test"]),
+                    f"{binfo['positive_rate_test']*100:.2f}%",
+                    f"{lgb['accuracy']*100:.2f}%",
+                    f"{lgb['precision']*100:.2f}%",
+                    f"{lgb['recall']*100:.2f}%",
+                    f"{lgb['f1_score']*100:.2f}%",
+                    f"{lgb['roc_auc']:.4f}",
+                    "PASSED" if binfo["promotion_gate_passed"] else "BLOCKED",
+                ])
+            if ext_rows:
+                ax_ext = fig.add_axes([0.05, 0.22, 0.90, 0.28])
+                _render_table(ax_ext, ext_cols, ext_rows, "5. Independent External Benchmarks (Promotion Gate Blocks Non-Compliant Runs)", font_size=7.8)
+
+            fig.text(
+                0.05,
+                0.10,
+                "Audit Verification: Zero fraud-entity overlap verified across banking, insurance, and lending splits via scripts/run_leakage_audit.py.\n"
+                "Blocked external runs remain blocked from production promotion; metrics are reported transparently without threshold manipulation on test data.",
+                fontsize=8.2,
+                color="#334155",
+            )
+            pdf.savefig(fig)
+            plt.close(fig)
+
     return out_file
 
 

@@ -71,7 +71,7 @@ from backend.services.scoring_service import (
 from graph.store import get_graph_store
 from ml.training.registry import promote_or_rollback_model
 from monitoring.drift import run_drift_analysis
-from rag.retrieval.vector_store import get_policy_vector_store
+from rag.retrieval.vector_store import get_gnotheia_context_store, get_policy_vector_store
 from streaming.pipeline import get_streaming_pipeline
 
 router = APIRouter()
@@ -1108,15 +1108,37 @@ def copilot_chat(
 def knowledge_base(
     q: str | None = Query(default=None),
     domain: str | None = Query(default=None),
+    include_gnotheia: bool = Query(default=False),
     user: AuthenticatedUser = Depends(require_permission("read:all")),
 ):
     store = get_policy_vector_store()
     if q:
-        return {"query": q, "results": store.search(q, domain=domain, top_k=5)}
+        response: dict[str, Any] = {"query": q, "results": store.search(q, domain=domain, top_k=5)}
+        if include_gnotheia:
+            g_store = get_gnotheia_context_store()
+            response["insurance_contexts"] = g_store.search(q, top_k=5)
+        return response
     docs = store.list_documents()
     if domain:
         docs = [d for d in docs if d["domain"] in (domain, "all")]
-    return {"documents": docs}
+    payload: dict[str, Any] = {"documents": docs}
+    if include_gnotheia:
+        payload["gnotheia_stats"] = get_gnotheia_context_store().stats()
+    return payload
+
+
+@router.get("/knowledge-base/insurance-contexts", tags=["Knowledge Base"])
+def search_insurance_contexts(
+    q: str = Query(default="household snow ice property damage policy mismatch"),
+    top_k: int = Query(default=5, ge=1, le=20),
+    user: AuthenticatedUser = Depends(require_permission("read:all")),
+):
+    g_store = get_gnotheia_context_store()
+    return {
+        "query": q,
+        "stats": g_store.stats(),
+        "results": g_store.search(q, top_k=top_k),
+    }
 
 
 # ------------------------------------------------------------------------------

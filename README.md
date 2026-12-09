@@ -53,14 +53,21 @@ Open `http://localhost:3000` and sign in with any of the seeded RBAC demo roles 
 docker compose up -d --build
 ```
 
-### 4. Running the Test Suite
+### 4. Running Benchmarks, Leakage Audit & Test Suite
 ```powershell
+.\.venv\Scripts\python.exe -m scripts.run_leakage_audit
+.\.venv\Scripts\python.exe -m scripts.validate_datasets
+.\.venv\Scripts\python.exe -m ml.training.external_benchmarks
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ## Documentation Index
 - [Architecture](docs/ARCHITECTURE.md)
+- [Initial Repository Audit](docs/INITIAL_REPOSITORY_AUDIT.md)
 - [Development Progress & Audit](docs/DEVELOPMENT_PROGRESS.md)
+- [Data Provenance](docs/DATA_PROVENANCE.md)
+- [Data Licenses](docs/DATA_LICENSES.md)
+- [Data Leakage Audit](docs/DATA_LEAKAGE_AUDIT.md)
 - [Product Requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Banking Use Cases](docs/BANKING_USE_CASES.md)
 - [Insurance Use Cases](docs/INSURANCE_USE_CASES.md)

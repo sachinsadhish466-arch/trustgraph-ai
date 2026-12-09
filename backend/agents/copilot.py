@@ -16,7 +16,7 @@ from backend.domain.models import (
     RiskAssessmentRecord,
 )
 from graph.store import get_graph_store
-from rag.retrieval.vector_store import get_policy_vector_store
+from rag.retrieval.vector_store import get_gnotheia_context_store, get_policy_vector_store
 
 logger = get_logger(__name__)
 
@@ -223,6 +223,18 @@ def _retrieve_evidence_node(db: Session):
         # Tool 4: Search Official Policy Knowledge Base (FAISS RAG)
         tools_invoked.append("search_policy_documents")
         citations = get_policy_vector_store().search(question, domain=domain, top_k=3)
+
+        # Tool 5: Retrieve GNOTHEIA insurance claim scenarios & policy rules when domain is insurance
+        if domain == "insurance":
+            g_store = get_gnotheia_context_store()
+            if g_store.stats()["available"]:
+                tools_invoked.append("search_gnotheia_insurance_contexts")
+                g_matches = g_store.search(question, top_k=2)
+                for gm in g_matches:
+                    indicators.append(
+                        f"GNOTHEIA reference pattern [{gm['doc_id']}] ({gm['note']}): "
+                        f"{gm['rules_count']} claim rules matched (score={gm['relevance_score']})."
+                    )
 
         return {
             "domain": domain,

@@ -1,0 +1,69 @@
+{
+  "audited_at": "2026-12-09T04:32:54.427377+00:00",
+  "banking_fraud_overlap": {
+    "sender_account_token": {
+      "train_fraud_unique": 121,
+      "test_fraud_unique": 62,
+      "fraud_entity_overlap": 0
+    },
+    "receiver_account_token": {
+      "train_fraud_unique": 22,
+      "test_fraud_unique": 18,
+      "fraud_entity_overlap": 0
+    },
+    "device_token": {
+      "train_fraud_unique": 8,
+      "test_fraud_unique": 7,
+      "fraud_entity_overlap": 0
+    },
+    "ip_token": {
+      "train_fraud_unique": 8,
+      "test_fraud_unique": 7,
+      "fraud_entity_overlap": 0
+    }
+  },
+  "insurance_fraud_overlap": {
+    "claimant_token": {
+      "train_fraud_unique": 152,
+      "test_fraud_unique": 55,
+      "fraud_entity_overlap": 0
+    },
+    "provider_token": {
+      "train_fraud_unique": 10,
+      "test_fraud_unique": 5,
+      "fraud_entity_overlap": 0
+    },
+    "agent_token": {
+      "train_fraud_unique": 8,
+      "test_fraud_unique": 4,
+      "fraud_entity_overlap": 0
+    },
+    "payment_account_token": {
+      "train_fraud_unique": 6,
+      "test_fraud_unique": 3,
+      "fraud_entity_overlap": 0
+    }
+  },
+  "lending_anomaly_overlap": {
+    "applicant_token": {
+      "train_fraud_unique": 121,
+      "test_fraud_unique": 45,
+      "fraud_entity_overlap": 0
+    },
+    "device_token": {
+      "train_fraud_unique": 8,
+      "test_fraud_unique": 5,
+      "fraud_entity_overlap": 0
+    },
+    "bank_account_token": {
+      "train_fraud_unique": 8,
+      "test_fraud_unique": 5,
+      "fraud_entity_overlap": 0
+    },
+    "introducer_token": {
+      "train_fraud_unique": 6,
+      "test_fraud_unique": 4,
+      "fraud_entity_overlap": 0
+    }
+  }
+}

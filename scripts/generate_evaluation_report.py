@@ -44,6 +44,49 @@ def main() -> None:
             lines.append(f"- `{f['feature']}`: {f['importance']}")
         lines.append("")
 
+    ext_path = Path("reports/leakage_audit/external_benchmarks.json")
+    if ext_path.exists():
+        ext = json.loads(ext_path.read_text(encoding="utf-8"))
+        lines.append("---")
+        lines.append("")
+        lines.append("## External Dataset Benchmarks (Zero-Leakage Evaluation)")
+        lines.append("")
+        iso = ext.get("split_isolated_unseen_network", {})
+        if iso:
+            lines.append("### Split-Isolated Unseen-Network Holdout Check (Zero Train/Val Feature Carry-Over)")
+            lines.append("| Task | Test N | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Gate |")
+            lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---|")
+            for tname, tinfo in iso.items():
+                m = tinfo["metrics"]
+                gate_str = "PASSED" if tinfo["gate_passed"] else "BLOCKED"
+                lines.append(
+                    f"| `{tname}` | {tinfo['split_size']} | {m['accuracy']:.4f} | {m['precision']:.4f} | "
+                    f"{m['recall']:.4f} | {m['f1_score']:.4f} | {m['roc_auc']:.4f} | {m['pr_auc']:.4f} | **{gate_str}** |"
+                )
+            lines.append("")
+
+        lines.append("### Independent External Benchmarks (LightGBM vs Baseline)")
+        lines.append("| Benchmark | Test N | Fraud Rate | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Gate |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+        for bname, binfo in ext.items():
+            if not isinstance(binfo, dict) or "comparisons" not in binfo:
+                continue
+            lgb = binfo["comparisons"]["lightgbm"]
+            gate_str = "PASSED" if binfo["promotion_gate_passed"] else "BLOCKED"
+            lines.append(
+                f"| `{bname}` | {binfo['split_sizes']['test']} | {binfo['positive_rate_test']:.2%} | "
+                f"{lgb['accuracy']:.4f} | {lgb['precision']:.4f} | {lgb['recall']:.4f} | "
+                f"{lgb['f1_score']:.4f} | {lgb['roc_auc']:.4f} | {lgb['pr_auc']:.4f} | **{gate_str}** |"
+            )
+        lines.append("")
+        lines.append(
+            "> **Governance Note:** Benchmarks marked **BLOCKED** failed the mandatory acceptance threshold "
+            "(e.g., `ibm_amlsim_cross_network` Recall 0.648 / F1 0.7814 on unseen graph topology; "
+            "`external_insurance_100k_hardened_ablation` when removing direct document/statement review flags; "
+            "`free_insurance_sample_2k` limited tabular covariates). Metrics are reported unmodified."
+        )
+        lines.append("")
+
     Path("docs").mkdir(exist_ok=True)
     out_file = Path("docs/ML_EVALUATION.md")
     out_file.write_text("\n".join(lines), encoding="utf-8")

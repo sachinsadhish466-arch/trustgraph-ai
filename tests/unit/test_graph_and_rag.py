@@ -105,3 +105,23 @@ def test_graph_centrality_communities_and_node2vec():
     etl_res = run_batch_feature_etl(domain="banking", df=sample_df)
     assert etl_res["rows_processed"] == 60
     assert len(extract_banking_batch_features(sample_df)) == 60
+
+
+def test_gnotheia_context_store_search_and_missing_fallback(tmp_path):
+    from pathlib import Path
+    from rag.retrieval.vector_store import GnotheiaContextStore
+
+    # Missing parquet returns gracefully without error
+    empty_store = GnotheiaContextStore(parquet_path=tmp_path / "missing.parquet")
+    assert empty_store.stats()["available"] is False
+    assert empty_store.search("household snow claim") == []
+
+    # If GNOTHEIA v2 parquet is downloaded locally, verify indexed retrieval
+    v2_path = Path("data/raw/insurance/gnotheia/v2/train.parquet")
+    if v2_path.exists():
+        g_store = GnotheiaContextStore(parquet_path=v2_path, max_rows=50)
+        assert g_store.stats()["available"] is True
+        assert g_store.stats()["indexed_scenarios"] == 50
+        hits = g_store.search("household contents snow ice policy number", top_k=3)
+        assert len(hits) == 3
+        assert hits[0]["doc_id"].startswith("GNOTHEIA-V2-")
