@@ -27,21 +27,39 @@ def _node_key(tenant_id: str, entity_type: EntityType, entity_id: str) -> str:
     return f"{tenant_id}::{entity_type.value}::{entity_id}"
 
 
+def _to_epoch_sec(ts: datetime | str | None) -> float:
+    if ts is None:
+        return 0.0
+    if isinstance(ts, str):
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    else:
+        dt = ts
+    return dt.timestamp()
+
+
 class GraphIntelligenceStore:
     """Thread-safe multi-tenant financial entity graph store with Neo4j dual-write support."""
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._graphs: dict[str, nx.MultiDiGraph] = defaultdict(nx.MultiDiGraph)
-        # Fast lookup indices per tenant for O(1) feature extraction
+        # Fast lookup indices per tenant for O(1) feature extraction (with timestamps for temporal cutoff)
         self._device_accounts: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
         self._ip_accounts: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+        self._device_account_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
+        self._ip_account_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
         self._payment_claimants: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
         self._provider_claims: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         self._agent_provider_pairs: dict[str, dict[tuple[str, str], int]] = defaultdict(lambda: defaultdict(int))
+        self._payment_claim_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
+        self._provider_claim_events: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+        self._agent_provider_events: dict[str, dict[tuple[str, str], list[float]]] = defaultdict(lambda: defaultdict(list))
         self._device_applicants: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
         self._bank_applicants: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
         self._introducer_apps: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        self._device_loan_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
+        self._bank_loan_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
+        self._introducer_loan_events: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
         self._neo4j_driver = None
         self._init_neo4j()
 
@@ -71,12 +89,20 @@ class GraphIntelligenceStore:
             self._graphs.pop(tenant_id, None)
             self._device_accounts.pop(tenant_id, None)
             self._ip_accounts.pop(tenant_id, None)
+            self._device_account_events.pop(tenant_id, None)
+            self._ip_account_events.pop(tenant_id, None)
             self._payment_claimants.pop(tenant_id, None)
             self._provider_claims.pop(tenant_id, None)
             self._agent_provider_pairs.pop(tenant_id, None)
+            self._payment_claim_events.pop(tenant_id, None)
+            self._provider_claim_events.pop(tenant_id, None)
+            self._agent_provider_events.pop(tenant_id, None)
             self._device_applicants.pop(tenant_id, None)
             self._bank_applicants.pop(tenant_id, None)
             self._introducer_apps.pop(tenant_id, None)
+            self._device_loan_events.pop(tenant_id, None)
+            self._bank_loan_events.pop(tenant_id, None)
+            self._introducer_loan_events.pop(tenant_id, None)
 
     def _upsert_node(self, g: nx.MultiDiGraph, key: str, entity_type: EntityType, entity_id: str, **attrs: Any) -> None:
         if key not in g:
@@ -101,6 +127,7 @@ class GraphIntelligenceStore:
         mirror_neo4j: bool = True,
     ) -> None:
         ts_str = timestamp.isoformat() if isinstance(timestamp, datetime) else str(timestamp)
+        ts_epoch = _to_epoch_sec(timestamp)
         with self._lock:
             g = self._graphs[tenant_id]
             s_key = _node_key(tenant_id, EntityType.ACCOUNT, sender)
@@ -115,6 +142,7 @@ class GraphIntelligenceStore:
                 transaction_id=transaction_id,
                 amount=float(amount),
                 timestamp=ts_str,
+                ts_epoch=ts_epoch,
                 transaction_type=transaction_type,
                 payment_channel=payment_channel,
             )
@@ -124,12 +152,14 @@ class GraphIntelligenceStore:
                 if not g.has_edge(s_key, d_key):
                     g.add_edge(s_key, d_key, relation=RelationType.USES_DEVICE.value)
                 self._device_accounts[tenant_id][device_token].add(sender)
+                self._device_account_events[tenant_id][device_token].append((ts_epoch, sender))
             if ip_token:
                 ip_key = _node_key(tenant_id, EntityType.IP_ADDRESS, ip_token)
                 self._upsert_node(g, ip_key, EntityType.IP_ADDRESS, ip_token)
                 if not g.has_edge(s_key, ip_key):
                     g.add_edge(s_key, ip_key, relation=RelationType.SHARES_IDENTIFIER.value)
                 self._ip_accounts[tenant_id][ip_token].add(sender)
+                self._ip_account_events[tenant_id][ip_token].append((ts_epoch, sender))
             if merchant_token:
                 m_key = _node_key(tenant_id, EntityType.MERCHANT, merchant_token)
                 self._upsert_node(g, m_key, EntityType.MERCHANT, merchant_token)
@@ -173,8 +203,10 @@ class GraphIntelligenceStore:
         payment_account_token: str,
         claim_amount: float,
         claim_type: str,
+        timestamp: datetime | str | None = None,
         mirror_neo4j: bool = True,
     ) -> None:
+        ts_epoch = _to_epoch_sec(timestamp)
         with self._lock:
             g = self._graphs[tenant_id]
             cust_k = _node_key(tenant_id, EntityType.CUSTOMER, claimant_token)
@@ -193,14 +225,17 @@ class GraphIntelligenceStore:
 
             if not g.has_edge(cust_k, pol_k):
                 g.add_edge(cust_k, pol_k, relation=RelationType.OWNS.value)
-            g.add_edge(pol_k, clm_k, relation=RelationType.SUBMITTED.value)
-            g.add_edge(clm_k, agt_k, relation=RelationType.REFERRED_BY.value)
-            g.add_edge(clm_k, prov_k, relation=RelationType.SERVICED_BY.value)
-            g.add_edge(clm_k, pay_k, relation=RelationType.LINKED_TO.value)
+            g.add_edge(pol_k, clm_k, relation=RelationType.SUBMITTED.value, ts_epoch=ts_epoch)
+            g.add_edge(clm_k, agt_k, relation=RelationType.REFERRED_BY.value, ts_epoch=ts_epoch)
+            g.add_edge(clm_k, prov_k, relation=RelationType.SERVICED_BY.value, ts_epoch=ts_epoch)
+            g.add_edge(clm_k, pay_k, relation=RelationType.LINKED_TO.value, ts_epoch=ts_epoch)
 
             self._payment_claimants[tenant_id][payment_account_token].add(claimant_token)
             self._provider_claims[tenant_id][provider_token] += 1
             self._agent_provider_pairs[tenant_id][(agent_token, provider_token)] += 1
+            self._payment_claim_events[tenant_id][payment_account_token].append((ts_epoch, claimant_token))
+            self._provider_claim_events[tenant_id][provider_token].append(ts_epoch)
+            self._agent_provider_events[tenant_id][(agent_token, provider_token)].append(ts_epoch)
 
         if mirror_neo4j and self._neo4j_driver is not None:
             try:
@@ -230,7 +265,9 @@ class GraphIntelligenceStore:
         bank_account_token: str,
         introducer_token: str | None,
         requested_amount: float,
+        timestamp: datetime | str | None = None,
     ) -> None:
+        ts_epoch = _to_epoch_sec(timestamp)
         with self._lock:
             g = self._graphs[tenant_id]
             app_cust_k = _node_key(tenant_id, EntityType.CUSTOMER, applicant_token)
@@ -243,18 +280,21 @@ class GraphIntelligenceStore:
             self._upsert_node(g, dev_k, EntityType.DEVICE, device_token)
             self._upsert_node(g, bank_k, EntityType.ACCOUNT, bank_account_token)
 
-            g.add_edge(app_cust_k, loan_k, relation=RelationType.SUBMITTED.value)
-            g.add_edge(loan_k, dev_k, relation=RelationType.USES_DEVICE.value)
-            g.add_edge(loan_k, bank_k, relation=RelationType.LINKED_TO.value)
+            g.add_edge(app_cust_k, loan_k, relation=RelationType.SUBMITTED.value, ts_epoch=ts_epoch)
+            g.add_edge(loan_k, dev_k, relation=RelationType.USES_DEVICE.value, ts_epoch=ts_epoch)
+            g.add_edge(loan_k, bank_k, relation=RelationType.LINKED_TO.value, ts_epoch=ts_epoch)
 
             if introducer_token:
                 intro_k = _node_key(tenant_id, EntityType.INTRODUCER, introducer_token)
                 self._upsert_node(g, intro_k, EntityType.INTRODUCER, introducer_token)
-                g.add_edge(loan_k, intro_k, relation=RelationType.REFERRED_BY.value)
+                g.add_edge(loan_k, intro_k, relation=RelationType.REFERRED_BY.value, ts_epoch=ts_epoch)
                 self._introducer_apps[tenant_id][introducer_token] += 1
+                self._introducer_loan_events[tenant_id][introducer_token].append(ts_epoch)
 
             self._device_applicants[tenant_id][device_token].add(applicant_token)
             self._bank_applicants[tenant_id][bank_account_token].add(applicant_token)
+            self._device_loan_events[tenant_id][device_token].append((ts_epoch, applicant_token))
+            self._bank_loan_events[tenant_id][bank_account_token].append((ts_epoch, applicant_token))
 
     def get_banking_signals(
         self,
@@ -264,42 +304,60 @@ class GraphIntelligenceStore:
         receiver: str,
         device_token: str | None,
         ip_token: str | None,
+        cutoff_ts: datetime | str | None = None,
     ) -> dict[str, Any]:
-        """Compute graph risk signals for a banking transaction."""
+        """Compute strictly causal graph risk signals for a banking transaction (< cutoff_ts when provided)."""
+        cutoff_epoch = _to_epoch_sec(cutoff_ts) if cutoff_ts is not None else None
         with self._lock:
             g = self._graphs[tenant_id]
             s_key = _node_key(tenant_id, EntityType.ACCOUNT, sender)
             r_key = _node_key(tenant_id, EntityType.ACCOUNT, receiver)
 
-            sender_out_deg = g.out_degree(s_key) if s_key in g else 0
-            sender_in_deg = g.in_degree(s_key) if s_key in g else 0
-            receiver_in_deg = g.in_degree(r_key) if r_key in g else 0
-            receiver_out_deg = g.out_degree(r_key) if r_key in g else 0
+            def _edge_allowed(d: dict[str, Any]) -> bool:
+                if d.get("relation") != RelationType.TRANSFERS_TO.value:
+                    return False
+                if cutoff_epoch is None:
+                    return True
+                return float(d.get("ts_epoch", 0.0)) < cutoff_epoch
 
-            receiver_unique_senders = (
-                len({u for u, _ in g.in_edges(r_key) if g.nodes[u].get("entity_type") == EntityType.ACCOUNT.value})
-                if r_key in g
-                else 0
+            s_out_edges = [(u, v) for u, v, d in g.out_edges(s_key, data=True) if _edge_allowed(d)] if s_key in g else []
+            s_in_edges = [(u, v) for u, v, d in g.in_edges(s_key, data=True) if _edge_allowed(d)] if s_key in g else []
+            r_in_edges = [(u, v) for u, v, d in g.in_edges(r_key, data=True) if _edge_allowed(d)] if r_key in g else []
+            r_out_edges = [(u, v) for u, v, d in g.out_edges(r_key, data=True) if _edge_allowed(d)] if r_key in g else []
+
+            sender_out_deg = len(s_out_edges)
+            sender_in_deg = len(s_in_edges)
+            receiver_in_deg = len(r_in_edges)
+            receiver_out_deg = len(r_out_edges)
+
+            receiver_unique_senders = len(
+                {u for u, _ in r_in_edges if g.nodes[u].get("entity_type") == EntityType.ACCOUNT.value}
             )
-            sender_unique_receivers = (
-                len({v for _, v in g.out_edges(s_key) if g.nodes[v].get("entity_type") == EntityType.ACCOUNT.value})
-                if s_key in g
-                else 0
+            sender_unique_receivers = len(
+                {v for _, v in s_out_edges if g.nodes[v].get("entity_type") == EntityType.ACCOUNT.value}
             )
 
-            shared_dev_accts = len(self._device_accounts[tenant_id].get(device_token or "", set()))
-            shared_ip_accts = len(self._ip_accounts[tenant_id].get(ip_token or "", set()))
+            if cutoff_epoch is None:
+                shared_dev_accts = len(self._device_accounts[tenant_id].get(device_token or "", set()))
+                shared_ip_accts = len(self._ip_accounts[tenant_id].get(ip_token or "", set()))
+            else:
+                shared_dev_accts = len(
+                    {acct for ts, acct in self._device_account_events[tenant_id].get(device_token or "", []) if ts < cutoff_epoch}
+                )
+                shared_ip_accts = len(
+                    {acct for ts, acct in self._ip_account_events[tenant_id].get(ip_token or "", []) if ts < cutoff_epoch}
+                )
 
-            # Check short cycle existence (receiver -> ... -> sender within 2-3 hops)
+            # Check short cycle existence (receiver -> ... -> sender within 2-3 hops prior to cutoff_epoch)
             cycle_detected = False
             if s_key in g and r_key in g:
-                # 2-hop or 3-hop path back from receiver to sender
-                r_out = {v for _, v in g.out_edges(r_key)}
+                r_out = {v for _, v in r_out_edges}
                 if s_key in r_out:
                     cycle_detected = True
                 else:
                     for mid in list(r_out)[:25]:
-                        if g.has_edge(mid, s_key):
+                        mid_edges = g.get_edge_data(mid, s_key) or {}
+                        if any(_edge_allowed(ed) for ed in mid_edges.values()):
                             cycle_detected = True
                             break
 
@@ -349,11 +407,24 @@ class GraphIntelligenceStore:
         provider_token: str,
         agent_token: str,
         payment_account_token: str,
+        cutoff_ts: datetime | str | None = None,
     ) -> dict[str, Any]:
+        cutoff_epoch = _to_epoch_sec(cutoff_ts) if cutoff_ts is not None else None
         with self._lock:
-            shared_pay_claimants = len(self._payment_claimants[tenant_id].get(payment_account_token, set()))
-            prov_claims = self._provider_claims[tenant_id].get(provider_token, 0)
-            pair_claims = self._agent_provider_pairs[tenant_id].get((agent_token, provider_token), 0)
+            if cutoff_epoch is None:
+                shared_pay_claimants = len(self._payment_claimants[tenant_id].get(payment_account_token, set()))
+                prov_claims = self._provider_claims[tenant_id].get(provider_token, 0)
+                pair_claims = self._agent_provider_pairs[tenant_id].get((agent_token, provider_token), 0)
+            else:
+                shared_pay_claimants = len(
+                    {c for ts, c in self._payment_claim_events[tenant_id].get(payment_account_token, []) if ts < cutoff_epoch}
+                )
+                prov_claims = sum(
+                    1 for ts in self._provider_claim_events[tenant_id].get(provider_token, []) if ts < cutoff_epoch
+                )
+                pair_claims = sum(
+                    1 for ts in self._agent_provider_events[tenant_id].get((agent_token, provider_token), []) if ts < cutoff_epoch
+                )
 
             indicators: list[dict[str, Any]] = []
             if shared_pay_claimants >= 2:
@@ -382,11 +453,24 @@ class GraphIntelligenceStore:
         device_token: str,
         bank_account_token: str,
         introducer_token: str | None,
+        cutoff_ts: datetime | str | None = None,
     ) -> dict[str, Any]:
+        cutoff_epoch = _to_epoch_sec(cutoff_ts) if cutoff_ts is not None else None
         with self._lock:
-            dev_apps = len(self._device_applicants[tenant_id].get(device_token, set()))
-            bank_apps = len(self._bank_applicants[tenant_id].get(bank_account_token, set()))
-            intro_count = self._introducer_apps[tenant_id].get(introducer_token or "", 0)
+            if cutoff_epoch is None:
+                dev_apps = len(self._device_applicants[tenant_id].get(device_token, set()))
+                bank_apps = len(self._bank_applicants[tenant_id].get(bank_account_token, set()))
+                intro_count = self._introducer_apps[tenant_id].get(introducer_token or "", 0)
+            else:
+                dev_apps = len(
+                    {a for ts, a in self._device_loan_events[tenant_id].get(device_token, []) if ts < cutoff_epoch}
+                )
+                bank_apps = len(
+                    {a for ts, a in self._bank_loan_events[tenant_id].get(bank_account_token, []) if ts < cutoff_epoch}
+                )
+                intro_count = sum(
+                    1 for ts in self._introducer_loan_events[tenant_id].get(introducer_token or "", []) if ts < cutoff_epoch
+                )
 
             indicators: list[dict[str, Any]] = []
             if dev_apps >= 3:

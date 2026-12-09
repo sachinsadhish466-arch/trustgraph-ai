@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
 export default function CopilotPage() {
@@ -8,12 +8,37 @@ export default function CopilotPage() {
     "Investigate money-mule indicators and summarize applicable RBI and FIU-IND obligations."
   );
   const [caseId, setCaseId] = useState("");
-  const [entityId, setEntityId] = useState("acct_0485");
+  const [entityId, setEntityId] = useState("");
   const [domain, setDomain] = useState<"banking" | "insurance" | "lending">("banking");
   const [saveToCase, setSaveToCase] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const qEntity = params?.get("entity");
+    const qCase = params?.get("case_id");
+    if (qCase) setCaseId(qCase);
+    if (qEntity) {
+      setEntityId(qEntity);
+      return;
+    }
+    apiFetch("/cases?limit=1")
+      .then((r) => {
+        const first = r.items?.[0];
+        if (first) {
+          if (!qCase) setCaseId(first.case_id);
+          setEntityId(first.subject_token || first.primary_entity_id || "acct_c00_0001");
+          if (["banking", "insurance", "lending"].includes(first.domain)) {
+            setDomain(first.domain);
+          }
+        } else {
+          setEntityId("acct_c00_0001");
+        }
+      })
+      .catch(() => setEntityId("acct_c00_0001"));
+  }, []);
 
   const askCopilot = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +103,7 @@ export default function CopilotPage() {
             <input
               value={entityId}
               onChange={(e) => setEntityId(e.target.value)}
-              placeholder="acct_0485"
+              placeholder="acct_c00_0001"
               className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-950 px-2.5 py-2 font-mono"
             />
           </div>

@@ -9,17 +9,31 @@ export default function ModelPerformancePage() {
   const [models, setModels] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [perf, setPerf] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<{ items: any[] }>("/models").then((r) => {
-      setModels(r.items || []);
-      if (r.items?.length) setSelectedId(r.items[0].model_id);
-    });
+    setLoading(true);
+    apiFetch<{ items: any[] }>("/models")
+      .then((r) => {
+        setModels(r.items || []);
+        if (r.items?.length) setSelectedId(r.items[0].model_id);
+        else setLoading(false);
+      })
+      .catch((e: any) => {
+        setError(e.message || "Failed to load models");
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
     if (selectedId) {
-      apiFetch(`/models/${selectedId}/performance`).then(setPerf);
+      setLoading(true);
+      setError(null);
+      apiFetch(`/models/${selectedId}/performance`)
+        .then((res) => setPerf(res))
+        .catch((e: any) => setError(e.message || "Failed to load model performance"))
+        .finally(() => setLoading(false));
     }
   }, [selectedId]);
 
@@ -33,7 +47,7 @@ export default function ModelPerformancePage() {
         <div>
           <h1 className="text-xl font-bold">Model Performance & Evaluation Dashboard</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Measured chronological holdout metrics comparing Rules, Logistic Regression, Random Forest, XGBoost, LightGBM, and Hybrid Graph+ML.
+            Measured holdout metrics ({evalData?.split_strategy || "unseen-entity v1 splits"}) comparing Rules, Logistic Regression, Random Forest, XGBoost, LightGBM, and Hybrid Graph+ML.
           </p>
         </div>
         <select
@@ -48,6 +62,9 @@ export default function ModelPerformancePage() {
           ))}
         </select>
       </div>
+
+      {error && <div className="p-3 rounded bg-rose-50 text-rose-700 text-xs">{error}</div>}
+      {loading && !perf && <div className="text-sm text-slate-500">Loading model evaluation metrics...</div>}
 
       {perf && hybrid && (
         <>

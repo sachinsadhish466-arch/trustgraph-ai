@@ -86,8 +86,14 @@ services:
       KAFKA_ENABLED: "true"
       KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-32chars-minimum}
+      ALLOW_INSECURE_DEMO_SECRET: ${ALLOW_INSECURE_DEMO_SECRET:-true}
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     ports:
       - "8000:8000"
     depends_on:

@@ -7,12 +7,20 @@ import { apiFetch } from "@/lib/api";
 export default function SuspiciousNetworksPage() {
   const [data, setData] = useState<any | null>(null);
   const [commData, setCommData] = useState<any | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch("/graph/suspicious-networks").then(setData);
-    apiFetch("/graph/communities").then(setCommData);
+    Promise.all([apiFetch("/graph/suspicious-networks"), apiFetch("/graph/communities")])
+      .then(([netRes, commRes]) => {
+        setData(netRes);
+        setCommData(commRes);
+      })
+      .catch((e: any) => setError(e.message || "Failed to load suspicious networks"));
   }, []);
 
+  if (error) {
+    return <div className="p-3 rounded bg-rose-50 text-rose-700 text-xs">{error}</div>;
+  }
   if (!data) {
     return <div className="text-sm text-slate-500">Analyzing entity graph rings and mule hubs...</div>;
   }
@@ -43,9 +51,20 @@ export default function SuspiciousNetworksPage() {
                     {m.unique_inbound_senders} inbound senders · {m.unique_outbound_receivers} outbound receivers
                   </div>
                 </div>
-                <Link href={`/graph`} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
-                  Inspect
-                </Link>
+                <div className="flex items-center gap-3">
+                  <Link
+                    href={`/banking/accounts?account=${encodeURIComponent(m.account_token)}`}
+                    className="text-slate-600 dark:text-slate-300 hover:underline font-medium"
+                  >
+                    Profile
+                  </Link>
+                  <Link
+                    href={`/graph?entity=${encodeURIComponent(m.account_token)}`}
+                    className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                  >
+                    Inspect
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

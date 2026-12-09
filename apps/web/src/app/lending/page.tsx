@@ -10,13 +10,13 @@ export default function LendingRiskPage() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     application_id: `loan_live_${Date.now().toString().slice(-5)}`,
-    applicant_token: "app_cust_0510",
+    applicant_token: "app_cust_c00_001",
     loan_type: "PERSONAL_LOAN",
     requested_amount: 480000,
     income_band: "BAND_LOW",
-    device_token: "ldev_ring_02",
-    bank_account_token: "lbank_ring_02",
-    introducer_token: "intro_0072",
+    device_token: "ldev_ring_c02_00",
+    bank_account_token: "lbank_ring_c02_00",
+    introducer_token: "intro_ring_c02_00",
   });
 
   const load = () => {

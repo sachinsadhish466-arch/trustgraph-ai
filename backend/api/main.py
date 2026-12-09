@@ -26,6 +26,7 @@ logger = get_logger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
+    settings.validate_runtime_security()
     configure_logging(settings.log_level)
     init_telemetry(settings.otel_service_name, settings.otel_enabled)
     init_db()
@@ -80,6 +81,9 @@ def create_app() -> FastAPI:
             response.headers["X-Request-ID"] = req_id
             response.headers["X-Content-Type-Options"] = "nosniff"
             response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            if path.startswith(settings.api_v1_prefix):
+                response.headers["Cache-Control"] = "no-store"
             return response
         except Exception as exc:
             if hasattr(exc, "status_code") and hasattr(exc, "detail"):
@@ -105,10 +109,21 @@ def create_app() -> FastAPI:
 
     @app.get("/health/ready", tags=["Health"])
     def health_ready():
+        from pathlib import Path
         db = SessionLocal()
         try:
             db.execute(text("SELECT 1"))
-            return {"status": "ready", "database": "ok"}
+            art_dir = Path(settings.ml_artifacts_dir)
+            art_count = len(list(art_dir.glob("*.joblib"))) if art_dir.exists() else 0
+            graph_store = get_graph_store()
+            graph_nodes = sum(g.number_of_nodes() for g in graph_store._graphs.values())
+            return {
+                "status": "ready",
+                "database": "ok",
+                "model_artifacts": art_count,
+                "graph_nodes": graph_nodes,
+                "llm_provider": settings.llm_provider,
+            }
         finally:
             db.close()
 

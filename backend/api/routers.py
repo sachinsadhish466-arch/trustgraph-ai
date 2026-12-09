@@ -511,8 +511,17 @@ async def ingest_csv(
 ):
     if domain not in ("banking", "insurance", "lending"):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported domain")
+    settings = get_settings()
     raw_bytes = await file.read()
-    rows = parse_csv_bytes(raw_bytes)
+    if len(raw_bytes) > settings.max_csv_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"CSV upload exceeds maximum allowed size ({settings.max_csv_upload_bytes} bytes)",
+        )
+    try:
+        rows = parse_csv_bytes(raw_bytes)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid CSV encoding or format: {exc}")
     summary = validate_and_normalize_batch(db, tenant_id=user.tenant_id, domain=domain, raw_records=rows, source="csv")
 
     scored_count = 0

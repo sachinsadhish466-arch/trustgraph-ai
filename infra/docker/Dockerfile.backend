@@ -14,8 +14,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p /app/data /app/ml/artifacts /app/monitoring/reports /tmp/matplotlib
+RUN mkdir -p /app/data /app/ml/artifacts /app/monitoring/reports /tmp/matplotlib && \
+    ([ -f data/synthetic/banking/banking_v1.parquet ] || python -m scripts.materialise_phase1c_datasets) && \
+    ([ -f ml/artifacts/banking_fraud_v2.0.0.joblib ] || python -m scripts.train_all)
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && python -m scripts.train_all && python -m scripts.seed_all && uvicorn backend.api.main:app --host 0.0.0.0 --port 8000"]
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:${PORT:-8000}/health/live || exit 1
+
+CMD ["sh", "-c", "alembic upgrade head && python -m scripts.seed_all && uvicorn backend.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

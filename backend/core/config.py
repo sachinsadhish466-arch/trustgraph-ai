@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,13 +27,41 @@ class Settings(BaseSettings):
         default="dev-only-change-me-in-production-32chars-min",
         min_length=16,
     )
+    allow_insecure_demo_secret: bool = False
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     rate_limit_requests_per_minute: int = 240
+    max_csv_upload_bytes: int = 10 * 1024 * 1024
+
+    def validate_runtime_security(self) -> None:
+        """Fail closed if production environment boots with placeholder JWT secrets unless explicit demo flag is set."""
+        insecure_defaults = {
+            "dev-only-change-me-in-production-32chars-min",
+            "change-me-in-production-32chars-minimum",
+        }
+        if (
+            self.app_env.lower() == "production"
+            and self.jwt_secret_key in insecure_defaults
+            and not self.allow_insecure_demo_secret
+        ):
+            raise RuntimeError(
+                "Refusing to start in production mode with insecure default JWT_SECRET_KEY. "
+                "Set a strong vaulted JWT_SECRET_KEY or ALLOW_INSECURE_DEMO_SECRET=true for sandbox demos."
+            )
 
     # Database
     database_url: str = "sqlite:///./data/trustgraph.db"
+
+    @model_validator(mode="after")
+    def _normalize_postgres_driver(self) -> "Settings":
+        """Normalize Render/Heroku postgres:// or postgresql:// URLs to psycopg v3 driver."""
+        url = self.database_url.strip()
+        if url.startswith("postgres://"):
+            self.database_url = "postgresql+psycopg://" + url[len("postgres://") :]
+        elif url.startswith("postgresql://"):
+            self.database_url = "postgresql+psycopg://" + url[len("postgresql://") :]
+        return self
 
     # Redis
     redis_enabled: bool = False

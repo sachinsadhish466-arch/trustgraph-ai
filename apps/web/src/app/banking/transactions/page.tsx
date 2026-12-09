@@ -9,11 +9,21 @@ export default function TransactionMonitoringPage() {
   const [items, setItems] = useState<any[]>([]);
   const [streamStats, setStreamStats] = useState<any | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
   const load = () => {
+    setErr(null);
     const qs = accountFilter ? `?account_token=${encodeURIComponent(accountFilter)}&limit=60` : "?limit=60";
-    apiFetch<{ items: any[] }>(`/transactions${qs}`).then((r) => setItems(r.items || []));
-    apiFetch("/streaming/stats").then(setStreamStats);
+    Promise.all([
+      apiFetch<{ items: any[] }>(`/transactions${qs}`),
+      apiFetch("/streaming/stats"),
+    ])
+      .then(([txRes, stRes]) => {
+        setItems(txRes.items || []);
+        setStreamStats(stRes);
+      })
+      .catch((e: any) => setErr(e.message || "Failed to load transactions"));
   };
 
   useEffect(() => {
@@ -22,25 +32,33 @@ export default function TransactionMonitoringPage() {
 
   const sendStreamBurst = async () => {
     setMsg(null);
-    const res = await apiFetch("/transactions/events", {
-      method: "POST",
-      body: JSON.stringify({
-        transaction_id: `tx_stream_${Date.now().toString().slice(-6)}`,
-        timestamp: new Date().toISOString(),
-        sender_account_token: "acct_0012",
-        receiver_account_token: "acct_0492",
-        amount: 89500,
-        currency: "INR",
-        transaction_type: "UPI_P2P",
-        payment_channel: "UPI_HANDLE",
-        device_token: "dev_0345",
-        ip_token: "ip_0215",
-        beneficiary_age: 0,
-        transaction_status: "COMPLETED",
-      }),
-    });
-    setMsg(`Stream Event Status: ${res.status} (${res.assessment?.risk_band || "N/A"})`);
-    load();
+    setErr(null);
+    setSending(true);
+    try {
+      const res = await apiFetch("/transactions/events", {
+        method: "POST",
+        body: JSON.stringify({
+          transaction_id: `tx_stream_${Date.now().toString().slice(-6)}`,
+          timestamp: new Date().toISOString(),
+          sender_account_token: "acct_c00_0001",
+          receiver_account_token: "acct_mule_c02_00",
+          amount: 89500,
+          currency: "INR",
+          transaction_type: "UPI_P2P",
+          payment_channel: "UPI_HANDLE",
+          device_token: "dev_ring_c02_00",
+          ip_token: "ip_ring_c02_00",
+          beneficiary_age: 0,
+          transaction_status: "COMPLETED",
+        }),
+      });
+      setMsg(`Stream Event Status: ${res.status} (${res.assessment?.risk_band || "N/A"})`);
+      load();
+    } catch (e: any) {
+      setErr(e.message || "Failed to publish stream event");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -54,12 +72,14 @@ export default function TransactionMonitoringPage() {
         </div>
         <button
           onClick={sendStreamBurst}
-          className="rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2"
+          disabled={sending}
+          className="rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 disabled:opacity-50"
         >
-          Publish Live Stream Event
+          {sending ? "Publishing..." : "Publish Live Stream Event"}
         </button>
       </div>
 
+      {err && <div className="p-3 rounded bg-rose-50 text-rose-700 text-xs">{err}</div>}
       {msg && <div className="p-3 rounded bg-blue-50 dark:bg-blue-950/40 text-xs font-medium">{msg}</div>}
 
       {streamStats && (
@@ -83,7 +103,7 @@ export default function TransactionMonitoringPage() {
         <input
           value={accountFilter}
           onChange={(e) => setAccountFilter(e.target.value)}
-          placeholder="Filter by account token (e.g. acct_0485)..."
+          placeholder="Filter by account token (e.g. acct_c00_0001)..."
           className="flex-1 max-w-md rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-2 text-xs"
         />
         <button onClick={load} className="rounded-md bg-navy-700 text-white text-xs font-medium px-4 py-2">

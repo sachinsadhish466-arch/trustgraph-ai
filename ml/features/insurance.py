@@ -59,7 +59,8 @@ def compute_insurance_features_batch(df: pd.DataFrame) -> pd.DataFrame:
 
         days_pol_inc = max((inc_dt - pol_start).total_seconds() / 86400.0, 0.0)
         days_inc_sub = max((sub_dt - inc_dt).total_seconds() / 86400.0, 0.0)
-        docs = list(getattr(row, "supporting_document_hashes", []) or [])
+        raw_docs = getattr(row, "supporting_document_hashes", None)
+        docs = [] if raw_docs is None else list(raw_docs)
         max_doc_reuse = max([doc_hash_counts[d] for d in docs], default=0)
 
         pay_acct = row.payment_account_token

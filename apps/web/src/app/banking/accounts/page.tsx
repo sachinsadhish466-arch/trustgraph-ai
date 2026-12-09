@@ -5,22 +5,43 @@ import { apiFetch, formatINR } from "@/lib/api";
 import { RiskBadge, StatusBadge } from "@/components/RiskBadge";
 
 export default function AccountIntelligencePage() {
-  const [accountId, setAccountId] = useState("acct_0485");
+  const [accountId, setAccountId] = useState("");
   const [data, setData] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadAccount = async (target: string) => {
+    if (!target.trim()) return;
+    setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch(`/accounts/${encodeURIComponent(target)}/intelligence`);
+      const res = await apiFetch(`/accounts/${encodeURIComponent(target.trim())}/intelligence`);
       setData(res);
     } catch (e: any) {
       setError(e.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadAccount(accountId);
+    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const req = params?.get("account");
+    if (req) {
+      setAccountId(req);
+      loadAccount(req);
+      return;
+    }
+    apiFetch("/graph/suspicious-networks")
+      .then((r) => {
+        const seed = r.mule_hubs?.[0]?.account_token || "acct_c00_0001";
+        setAccountId(seed);
+        return loadAccount(seed);
+      })
+      .catch(() => {
+        setAccountId("acct_c00_0001");
+        loadAccount("acct_c00_0001");
+      });
   }, []);
 
   return (
@@ -42,11 +63,15 @@ export default function AccountIntelligencePage() {
         <input
           value={accountId}
           onChange={(e) => setAccountId(e.target.value)}
-          placeholder="Account token (e.g. acct_0485)..."
+          placeholder="Account token (e.g. acct_c00_0001)..."
           className="flex-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-2 text-xs font-mono"
         />
-        <button type="submit" className="rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2">
-          Analyze Account
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 disabled:opacity-50"
+        >
+          {loading ? "Loading..." : "Analyze Account"}
         </button>
       </form>
 

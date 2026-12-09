@@ -1,10 +1,14 @@
 """Deterministic, realistic synthetic data generators for Banking, Insurance, and Lending.
 
-Leakage-Hardened Design (v2):
-- Fraud rings, money-mule hubs, shared devices/IPs, collusive providers/agents, payout accounts,
-  and introducers are partitioned into DISJOINT pools across Train (Days 0-36),
-  Validation (Days 36-48), and Test (Days 48-60) so models cannot memorize specific fraud IDs.
-- All identifiers are synthetic tokenized references.
+Phase 1B Multi-Community Architecture:
+- Allocates independent entity sub-communities (cohorts) across Train (Days 0-36),
+  Validation (Days 36-48), and Test (Days 48-60) so connected components reflect
+  realistic local/household/business/ring boundaries without collapsing into a global
+  single giant component.
+- Supports pure legitimate cohorts, mixed legitimate+fraud cohorts, and isolated
+  fraud-ring cohorts so component isolation preserves both classes in every partition
+  with ZERO cross-partition entity overlap.
+- Overlapping legitimate & fraudulent feature distributions prevent single-feature shortcuts.
 - Zero protected personal characteristics are generated or used.
 """
 
@@ -20,103 +24,138 @@ def _doc_hash(seed_text: str) -> str:
     return "sha256_" + hashlib.sha256(seed_text.encode("utf-8")).hexdigest()[:24]
 
 
-def _split_index(day_offset: float) -> int:
-    if day_offset < 36.0:
-        return 0  # train
-    if day_offset < 48.0:
-        return 1  # val
-    return 2      # test
+def _cohort_split(cohort_idx: int, n_cohorts: int) -> int:
+    """Partition cohorts deterministically 60% Train (0), 20% Val (1), 20% Test (2)."""
+    tr_cut = max(1, int(round(n_cohorts * 0.60)))
+    va_cut = max(tr_cut + 1, int(round(n_cohorts * 0.80)))
+    if cohort_idx < tr_cut:
+        return 0
+    if cohort_idx < va_cut:
+        return 1
+    return 2
+
+
+def _day_window_for_split(sp: int) -> tuple[float, float]:
+    if sp == 0:
+        return (0.2, 35.8)
+    if sp == 1:
+        return (36.2, 47.8)
+    return (48.2, 59.8)
 
 
 def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.DataFrame:
-    """Generate chronologically ordered synthetic banking & UPI transactions with disjoint split fraud networks."""
+    """Generate chronologically ordered banking/UPI transactions across independent cohorts."""
     rng = np.random.default_rng(seed)
     start_dt = datetime(2026, 9, 1, 0, 0, tzinfo=timezone.utc)
 
-    # Disjoint customer account pools per split to avoid entity overlap on fraud bursts/mules
-    legit_accounts = [f"acct_{i:04d}" for i in range(1, 601)]
-    devices = [f"dev_{i:04d}" for i in range(1, 451)]
-    ips = [f"ip_{i:04d}" for i in range(1, 301)]
-    merchants = [f"merch_{i:04d}" for i in range(1, 121)]
+    # 30 cohorts -> 18 train, 6 val, 6 test (adaptive if tiny n_transactions)
+    n_cohorts = 15 if n_transactions < 600 else 30
+    tx_types = ["UPI_P2P", "UPI_P2M", "IMPS", "NEFT", "RTGS", "CARD_ECOM", "WALLET_TRANSFER"]
+    tx_type_probs = [0.40, 0.24, 0.14, 0.10, 0.04, 0.05, 0.03]
+    channels = ["MOBILE_APP", "WEB_PORTAL", "API_GATEWAY", "POS_TERMINAL", "UPI_HANDLE"]
 
-    acct_device = {a: devices[i % 450] for i, a in enumerate(legit_accounts)}
-    acct_ip = {a: ips[i % 300] for i, a in enumerate(legit_accounts)}
-    acct_peers = {
-        a: list(rng.choice(legit_accounts, size=5, replace=False))
-        for a in legit_accounts
-    }
+    # Cohort roles: ~40% pure legit, ~40% mixed legit+fraud, ~20% dedicated fraud rings (balanced inside each split)
+    cohort_specs: list[dict[str, Any]] = []
+    for c in range(n_cohorts):
+        sp = _cohort_split(c, n_cohorts)
+        d_lo, d_hi = _day_window_for_split(sp)
+        # Ensure every split gets mixed, pure-legit, and fraud-focused cohorts
+        role_mod = c % 5
+        role = "pure_legit" if role_mod in (0, 2) else ("mixed" if role_mod in (1, 3) else "fraud_ring")
 
-    # Disjoint fraud-network pools per split (0=train, 1=val, 2=test)
-    mule_pools = [
-        [f"acct_mule_tr_{i:02d}" for i in range(1, 18)],
-        [f"acct_mule_va_{i:02d}" for i in range(1, 10)],
-        [f"acct_mule_te_{i:02d}" for i in range(1, 10)],
-    ]
-    agg_pools = [
-        [f"acct_agg_tr_{i:02d}" for i in range(1, 6)],
-        [f"acct_agg_va_{i:02d}" for i in range(1, 4)],
-        [f"acct_agg_te_{i:02d}" for i in range(1, 4)],
-    ]
-    dormant_pools = [
-        [f"acct_dorm_tr_{i:02d}" for i in range(1, 12)],
-        [f"acct_dorm_va_{i:02d}" for i in range(1, 7)],
-        [f"acct_dorm_te_{i:02d}" for i in range(1, 7)],
-    ]
-    ring_dev_pools = [
-        [f"dev_ring_tr_{i:02d}" for i in range(1, 9)],
-        [f"dev_ring_va_{i:02d}" for i in range(1, 6)],
-        [f"dev_ring_te_{i:02d}" for i in range(1, 6)],
-    ]
-    ring_ip_pools = [
-        [f"ip_ring_tr_{i:02d}" for i in range(1, 9)],
-        [f"ip_ring_va_{i:02d}" for i in range(1, 6)],
-        [f"ip_ring_te_{i:02d}" for i in range(1, 6)],
-    ]
-    fraud_sender_pools = [
-        [f"acct_fsrc_tr_{i:03d}" for i in range(1, 140)],
-        [f"acct_fsrc_va_{i:03d}" for i in range(1, 60)],
-        [f"acct_fsrc_te_{i:03d}" for i in range(1, 60)],
-    ]
+        n_accts = 18 if role != "fraud_ring" else 14
+        accts = [f"acct_c{c:02d}_{i:03d}" for i in range(n_accts)]
+        # Household & corporate devices/IPs shared within bounded clusters inside cohort c
+        devs = [f"dev_c{c:02d}_{i:02d}" for i in range(max(4, n_accts // 2))]
+        ips = [f"ip_c{c:02d}_{i:02d}" for i in range(max(4, n_accts // 3))]
+        merchants = [f"merch_c{c:02d}_{i:02d}" for i in range(4)]
+
+        # Local merchant hubs & peer groups strictly inside cohort c
+        local_merch_hubs = accts[:2]
+        acct_dev = {a: devs[i % len(devs)] for i, a in enumerate(accts)}
+        acct_ip = {a: ips[i % len(ips)] for i, a in enumerate(accts)}
+        acct_peers = {
+            a: [accts[(i + k) % len(accts)] for k in range(1, min(5, len(accts)))]
+            for i, a in enumerate(accts)
+        }
+        cohort_specs.append(
+            {
+                "cid": c,
+                "sp": sp,
+                "d_lo": d_lo,
+                "d_hi": d_hi,
+                "role": role,
+                "accts": accts,
+                "devs": devs,
+                "ips": ips,
+                "merchants": merchants,
+                "local_merch_hubs": local_merch_hubs,
+                "acct_dev": acct_dev,
+                "acct_ip": acct_ip,
+                "acct_peers": acct_peers,
+                "mules": [f"acct_mule_c{c:02d}_{i:02d}" for i in range(3)],
+                "aggs": [f"acct_agg_c{c:02d}_{i:02d}" for i in range(2)],
+                "dorms": [f"acct_dorm_c{c:02d}_{i:02d}" for i in range(3)],
+                "ring_devs": [f"dev_ring_c{c:02d}_{i:02d}" for i in range(2)],
+                "ring_ips": [f"ip_ring_c{c:02d}_{i:02d}" for i in range(2)],
+                "f_senders": [f"acct_fsrc_c{c:02d}_{i:02d}" for i in range(8)],
+            }
+        )
+
+    legit_cohorts = [cs for cs in cohort_specs if cs["role"] in ("pure_legit", "mixed")]
+    fraud_cohorts = [cs for cs in cohort_specs if cs["role"] in ("mixed", "fraud_ring")]
 
     rows: list[dict[str, Any]] = []
     tx_counter = 1
-
     n_legit = int(n_transactions * 0.84)
-    legit_minutes = np.sort(rng.integers(0, 60 * 24 * 60, size=n_legit))
 
-    tx_types = ["UPI_P2P", "UPI_P2M", "IMPS", "NEFT", "RTGS", "CARD_ECOM", "WALLET_TRANSFER"]
-    tx_type_probs = [0.42, 0.25, 0.14, 0.08, 0.03, 0.05, 0.03]
-    channels = ["MOBILE_APP", "WEB_PORTAL", "API_GATEWAY", "POS_TERMINAL", "UPI_HANDLE"]
+    # 1. Generate realistic legitimate transactions across cohorts (with legitimate hubs, high-value, velocity & sharing)
+    for _ in range(n_legit):
+        cs = legit_cohorts[int(rng.integers(0, len(legit_cohorts)))]
+        d_off = float(rng.uniform(cs["d_lo"], cs["d_hi"]))
+        hour = int(rng.choice([8, 9, 10, 12, 14, 16, 18, 20, 22, 23, 1], p=[0.11, 0.12, 0.12, 0.12, 0.12, 0.11, 0.10, 0.08, 0.05, 0.04, 0.03]))
+        ts = start_dt + timedelta(days=int(d_off), hours=hour, minutes=int(rng.integers(0, 60)))
 
-    for mins in legit_minutes:
-        ts = start_dt + timedelta(minutes=int(mins))
-        sender = legit_accounts[int(rng.integers(0, len(legit_accounts)))]
-        if rng.random() < 0.82:
-            receiver = str(rng.choice(acct_peers[sender]))
+        accts = cs["accts"]
+        sender = accts[int(rng.integers(0, len(accts)))]
+        # 20% legitimate fan-in payments to cohort merchant/payroll hubs, 65% recurring peers, 15% new cohort counterparty
+        r_pick = rng.random()
+        if r_pick < 0.20:
+            receiver = cs["local_merch_hubs"][int(rng.integers(0, len(cs["local_merch_hubs"])))]
             if receiver == sender:
-                receiver = legit_accounts[(legit_accounts.index(sender) + 1) % len(legit_accounts)]
+                receiver = accts[(accts.index(sender) + 1) % len(accts)]
+            ben_age = int(rng.integers(10, 400)) if rng.random() < 0.70 else int(rng.integers(0, 8))
+        elif r_pick < 0.85:
+            receiver = str(rng.choice(cs["acct_peers"][sender]))
             ben_age = int(rng.integers(15, 720))
         else:
-            receiver = legit_accounts[int(rng.integers(0, len(legit_accounts)))]
+            receiver = accts[int(rng.integers(0, len(accts)))]
             if receiver == sender:
-                receiver = legit_accounts[(legit_accounts.index(sender) + 2) % len(legit_accounts)]
-            ben_age = int(rng.integers(0, 12))
+                receiver = accts[(accts.index(sender) + 2) % len(accts)]
+            ben_age = int(rng.integers(0, 10))
 
         ttype = str(rng.choice(tx_types, p=tx_type_probs))
-        if ttype in ("RTGS", "NEFT"):
-            amount = float(np.round(np.exp(rng.normal(9.4, 0.9)), 2))
+        # Overlapping realistic amounts (~10% legitimate high-value business/NEFT/RTGS)
+        if rng.random() < 0.08:
+            amount = float(np.round(rng.uniform(50000.0, 260000.0), 2))
+            channel = "WEB_PORTAL" if ttype in ("RTGS", "NEFT") else "MOBILE_APP"
+        elif ttype in ("RTGS", "NEFT"):
+            amount = float(np.round(np.clip(np.exp(rng.normal(10.0, 0.95)), 500.0, 350000.0), 2))
             channel = "WEB_PORTAL"
         elif ttype in ("UPI_P2P", "UPI_P2M"):
-            amount = float(np.round(np.exp(rng.normal(7.2, 1.05)), 2))
+            if rng.random() < 0.22:
+                amount = float(np.round(np.clip(np.exp(rng.normal(9.5, 0.85)), 1500.0, 180000.0), 2))
+            else:
+                amount = float(np.round(np.clip(np.exp(rng.normal(7.5, 1.05)), 50.0, 95000.0), 2))
             channel = "UPI_HANDLE" if ttype == "UPI_P2P" else "MOBILE_APP"
         else:
-            amount = float(np.round(np.exp(rng.normal(8.1, 0.95)), 2))
+            amount = float(np.round(np.clip(np.exp(rng.normal(8.6, 0.95)), 100.0, 220000.0), 2))
             channel = str(rng.choice(channels[:4]))
 
-        amount = float(np.clip(amount, 50.0, 450000.0))
-        dev = acct_device[sender] if rng.random() < 0.94 else devices[int(rng.integers(0, len(devices)))]
-        ip = acct_ip[sender] if rng.random() < 0.92 else ips[int(rng.integers(0, len(ips)))]
-        merch = str(rng.choice(merchants)) if ttype in ("UPI_P2M", "CARD_ECOM") else None
+        # Bounded shared household/corporate device & IP reuse inside cohort ONLY
+        dev = cs["acct_dev"][sender] if rng.random() < 0.90 else cs["devs"][int(rng.integers(0, len(cs["devs"])))]
+        ip = cs["acct_ip"][sender] if rng.random() < 0.88 else cs["ips"][int(rng.integers(0, len(cs["ips"])))]
+        merch = str(rng.choice(cs["merchants"])) if ttype in ("UPI_P2M", "CARD_ECOM") else None
 
         rows.append(
             {
@@ -139,19 +178,25 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
         )
         tx_counter += 1
 
-    # Generate ~16% fraud rows using STRICTLY DISJOINT entity pools per chronological split
+    # 2. Generate ~16% fraud rows inside mixed & fraud_ring cohorts (overlapping amounts, aged beneficiaries, low-val probing)
     while len(rows) < n_transactions:
-        day_offset = float(rng.uniform(0.2, 59.5))
-        sp = _split_index(day_offset)
-        base_hour = int(rng.choice([0, 1, 2, 3, 4, 11, 14, 19, 22, 23]))
-        base_ts = start_dt + timedelta(days=int(day_offset), hours=base_hour, minutes=int(rng.integers(0, 55)))
+        cs = fraud_cohorts[int(rng.integers(0, len(fraud_cohorts)))]
+        d_off = float(rng.uniform(cs["d_lo"], cs["d_hi"]))
+        base_hour = int(rng.choice([0, 1, 2, 3, 9, 11, 14, 17, 21, 23]))
+        base_ts = start_dt + timedelta(days=int(d_off), hours=base_hour, minutes=int(rng.integers(0, 55)))
 
-        mules = mule_pools[sp]
-        aggs = agg_pools[sp]
-        dorms = dormant_pools[sp]
-        r_devs = ring_dev_pools[sp]
-        r_ips = ring_ip_pools[sp]
-        f_senders = fraud_sender_pools[sp]
+        mules = cs["mules"]
+        aggs = cs["aggs"]
+        dorms = cs["dorms"]
+        # In mixed cohorts, 35% of fraud touches cohort members/devices naturally creating mixed legit+fraud components
+        if cs["role"] == "mixed" and rng.random() < 0.35:
+            r_devs = cs["devs"]
+            r_ips = cs["ips"]
+            f_senders = cs["accts"][2:8]
+        else:
+            r_devs = cs["ring_devs"]
+            r_ips = cs["ring_ips"]
+            f_senders = cs["f_senders"]
 
         pattern = str(
             rng.choice(
@@ -166,6 +211,9 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
             )
         )
 
+        # Realistic amount & age overlap (25% stealth low-value probing Rs 800-12k; 38% aged beneficiaries)
+        stealth_ben_age = int(rng.integers(10, 220)) if rng.random() < 0.38 else int(rng.integers(0, 7))
+
         if pattern == "velocity_burst" and len(rows) + 4 <= n_transactions:
             sender = f_senders[int(rng.integers(0, len(f_senders)))]
             dev = r_devs[int(rng.integers(0, len(r_devs)))]
@@ -174,9 +222,9 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
             for step in range(burst_len):
                 if len(rows) >= n_transactions:
                     break
-                ts = base_ts + timedelta(minutes=step * int(rng.integers(2, 7)))
+                ts = base_ts + timedelta(minutes=step * int(rng.integers(2, 12)))
                 receiver = mules[int(rng.integers(0, len(mules)))]
-                amt = float(np.round(rng.uniform(18000, 98000), 2))
+                amt = float(np.round(rng.uniform(1200, 11000) if rng.random() < 0.25 else rng.uniform(14000, 95000), 2))
                 rows.append(
                     {
                         "transaction_id": f"tx_{tx_counter:07d}",
@@ -190,7 +238,7 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                         "merchant_token": None,
                         "device_token": dev,
                         "ip_token": ip,
-                        "beneficiary_age": int(rng.integers(0, 4)),
+                        "beneficiary_age": stealth_ben_age,
                         "transaction_status": "COMPLETED",
                         "is_fraud_label": 1,
                         "fraud_pattern": "velocity_burst",
@@ -208,7 +256,7 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                 if len(rows) >= n_transactions - 1:
                     break
                 victim = f_senders[int(rng.integers(0, len(f_senders)))]
-                amt = float(np.round(rng.uniform(14000, 65000), 2))
+                amt = float(np.round(rng.uniform(2500, 12000) if rng.random() < 0.20 else rng.uniform(14000, 65000), 2))
                 total_in += amt
                 rows.append(
                     {
@@ -223,7 +271,7 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                         "merchant_token": None,
                         "device_token": dev,
                         "ip_token": ip,
-                        "beneficiary_age": int(rng.integers(0, 3)),
+                        "beneficiary_age": stealth_ben_age,
                         "transaction_status": "COMPLETED",
                         "is_fraud_label": 1,
                         "fraud_pattern": "money_mule_fan_in_out",
@@ -244,7 +292,7 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                         "merchant_token": None,
                         "device_token": dev,
                         "ip_token": ip,
-                        "beneficiary_age": int(rng.integers(0, 5)),
+                        "beneficiary_age": stealth_ben_age,
                         "transaction_status": "COMPLETED",
                         "is_fraud_label": 1,
                         "fraud_pattern": "money_mule_fan_in_out",
@@ -256,7 +304,7 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
             cycle_nodes = list(rng.choice(mules, size=min(3, len(mules)), replace=False))
             dev = r_devs[int(rng.integers(0, len(r_devs)))]
             ip = r_ips[int(rng.integers(0, len(r_ips)))]
-            amt = float(np.round(rng.uniform(35000, 145000), 2))
+            amt = float(np.round(rng.uniform(22000, 145000), 2))
             for i in range(len(cycle_nodes)):
                 if len(rows) >= n_transactions:
                     break
@@ -275,7 +323,7 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                         "merchant_token": None,
                         "device_token": dev,
                         "ip_token": ip,
-                        "beneficiary_age": int(rng.integers(0, 6)),
+                        "beneficiary_age": stealth_ben_age,
                         "transaction_status": "COMPLETED",
                         "is_fraud_label": 1,
                         "fraud_pattern": "circular_layering",
@@ -292,14 +340,14 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                     "timestamp": base_ts,
                     "sender_account_token": sender,
                     "receiver_account_token": receiver,
-                    "amount": float(np.round(rng.uniform(45000, 195000), 2)),
+                    "amount": float(np.round(rng.uniform(28000, 185000), 2)),
                     "currency": "INR",
                     "transaction_type": "NEFT",
                     "payment_channel": "WEB_PORTAL",
                     "merchant_token": None,
                     "device_token": r_devs[int(rng.integers(0, len(r_devs)))],
                     "ip_token": r_ips[int(rng.integers(0, len(r_ips)))],
-                    "beneficiary_age": int(rng.integers(0, 2)),
+                    "beneficiary_age": int(rng.integers(0, 4)),
                     "transaction_status": "COMPLETED",
                     "is_fraud_label": 1,
                     "fraud_pattern": "dormant_reactivation",
@@ -318,14 +366,14 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
                     "timestamp": base_ts,
                     "sender_account_token": sender,
                     "receiver_account_token": receiver,
-                    "amount": float(np.round(rng.uniform(12000, 88000), 2)),
+                    "amount": float(np.round(rng.uniform(1000, 9500) if rng.random() < 0.25 else rng.uniform(12000, 88000), 2)),
                     "currency": "INR",
                     "transaction_type": "UPI_P2P",
                     "payment_channel": "MOBILE_APP",
                     "merchant_token": None,
                     "device_token": dev,
                     "ip_token": ip,
-                    "beneficiary_age": int(rng.integers(0, 5)),
+                    "beneficiary_age": stealth_ben_age,
                     "transaction_status": "COMPLETED",
                     "is_fraud_label": 1,
                     "fraud_pattern": "shared_device_ring",
@@ -339,43 +387,11 @@ def generate_banking_dataset(n_transactions: int = 5000, seed: int = 42) -> pd.D
 
 
 def generate_insurance_claims_dataset(n_claims: int = 2400, seed: int = 42) -> pd.DataFrame:
-    """Generate chronologically ordered synthetic insurance claims with disjoint split fraud clusters."""
+    """Generate chronologically ordered insurance claims across independent regional provider cohorts."""
     rng = np.random.default_rng(seed)
     base_dt = datetime(2026, 9, 1, 0, 0, tzinfo=timezone.utc)
 
-    policies = [f"pol_{i:04d}" for i in range(1, 901)]
-    claimants = [f"clm_cust_{i:04d}" for i in range(1, 860)]
-    providers = [f"prov_{i:04d}" for i in range(1, 106)]
-    agents = [f"agt_{i:04d}" for i in range(1, 79)]
-    pay_accts = [f"pay_{i:04d}" for i in range(1, 860)]
-
-    # Disjoint fraud entities per split (0=train, 1=val, 2=test)
-    coll_prov_pools = [
-        [f"prov_coll_tr_{i:02d}" for i in range(1, 10)],
-        [f"prov_coll_va_{i:02d}" for i in range(1, 6)],
-        [f"prov_coll_te_{i:02d}" for i in range(1, 6)],
-    ]
-    coll_agt_pools = [
-        [f"agt_coll_tr_{i:02d}" for i in range(1, 8)],
-        [f"agt_coll_va_{i:02d}" for i in range(1, 5)],
-        [f"agt_coll_te_{i:02d}" for i in range(1, 5)],
-    ]
-    shared_pay_pools = [
-        [f"pay_ring_tr_{i:02d}" for i in range(1, 6)],
-        [f"pay_ring_va_{i:02d}" for i in range(1, 4)],
-        [f"pay_ring_te_{i:02d}" for i in range(1, 4)],
-    ]
-    fraud_cust_pools = [
-        [f"clm_fcust_tr_{i:03d}" for i in range(1, 200)],
-        [f"clm_fcust_va_{i:03d}" for i in range(1, 80)],
-        [f"clm_fcust_te_{i:03d}" for i in range(1, 80)],
-    ]
-    dup_hash_pools = [
-        [_doc_hash(f"reused_inv_tr_{i}") for i in range(1, 16)],
-        [_doc_hash(f"reused_inv_va_{i}") for i in range(1, 8)],
-        [_doc_hash(f"reused_inv_te_{i}") for i in range(1, 8)],
-    ]
-
+    n_cohorts = 15 if n_claims < 600 else 25
     claim_types = [
         "HEALTH_HOSPITALIZATION",
         "MOTOR_ACCIDENT",
@@ -391,33 +407,62 @@ def generate_insurance_claims_dataset(n_claims: int = 2400, seed: int = 42) -> p
         "PROPERTY_FIRE": 260000.0,
     }
 
+    cohorts: list[dict[str, Any]] = []
+    for c in range(n_cohorts):
+        sp = _cohort_split(c, n_cohorts)
+        d_lo, d_hi = _day_window_for_split(sp)
+        role_mod = c % 5
+        role = "pure_legit" if role_mod in (0, 2) else ("mixed" if role_mod in (1, 3) else "fraud_ring")
+        n_cust = 32
+        cohorts.append({
+            "cid": c,
+            "sp": sp,
+            "d_lo": d_lo,
+            "d_hi": d_hi,
+            "role": role,
+            "claimants": [f"clm_cust_c{c:02d}_{i:03d}" for i in range(n_cust)],
+            "policies": [f"pol_c{c:02d}_{i:03d}" for i in range(n_cust)],
+            "providers": [f"prov_c{c:02d}_{i:02d}" for i in range(4)],
+            "agents": [f"agt_c{c:02d}_{i:02d}" for i in range(3)],
+            "pay_accts": [f"pay_c{c:02d}_{i:03d}" for i in range(n_cust)],
+            "c_provs": [f"prov_coll_c{c:02d}_{i:02d}" for i in range(2)],
+            "c_agts": [f"agt_coll_c{c:02d}_{i:02d}" for i in range(2)],
+            "c_pays": [f"pay_ring_c{c:02d}_{i:02d}" for i in range(2)],
+            "c_custs": [f"clm_fcust_c{c:02d}_{i:02d}" for i in range(10)],
+            "c_hashes": [_doc_hash(f"reused_inv_c{c:02d}_{i}") for i in range(3)],
+        })
+
+    legit_cohorts = [co for co in cohorts if co["role"] in ("pure_legit", "mixed")]
+    fraud_cohorts = [co for co in cohorts if co["role"] in ("mixed", "fraud_ring")]
+
     rows: list[dict[str, Any]] = []
     claim_counter = 1
     n_legit = int(n_claims * 0.82)
 
-    sub_days = np.sort(rng.uniform(0, 60, size=n_legit))
-    for d in sub_days:
-        sub_dt = base_dt + timedelta(days=float(d))
-        policy_age_days = int(rng.integers(10, 900)) if rng.random() < 0.08 else int(rng.integers(45, 900))
+    for _ in range(n_legit):
+        co = legit_cohorts[int(rng.integers(0, len(legit_cohorts)))]
+        d_off = float(rng.uniform(co["d_lo"], co["d_hi"]))
+        sub_dt = base_dt + timedelta(days=d_off)
+        policy_age_days = int(rng.integers(5, 32)) if rng.random() < 0.08 else int(rng.integers(45, 900))
         pol_start = sub_dt - timedelta(days=policy_age_days)
         inc_delay = int(rng.integers(1, 14))
         inc_dt = max(pol_start + timedelta(days=2), sub_dt - timedelta(days=inc_delay))
 
-        idx = int(rng.integers(0, len(claimants)))
+        idx = int(rng.integers(0, len(co["claimants"])))
         ctype = str(rng.choice(claim_types, p=[0.44, 0.32, 0.08, 0.08, 0.08]))
-        mult = rng.uniform(1.8, 3.0) if rng.random() < 0.07 else rng.lognormal(0.0, 0.38)
+        mult = rng.uniform(1.8, 3.2) if rng.random() < 0.08 else rng.lognormal(0.0, 0.38)
         amt = float(np.round(type_baselines[ctype] * mult, 2))
         doc_h = [_doc_hash(f"legit_doc_{claim_counter}_{k}") for k in range(int(rng.integers(1, 3)))]
-        prov_pick = providers[int(rng.integers(0, len(providers)))]
-        pay_pick = pay_accts[idx % 420] if rng.random() < 0.05 else pay_accts[idx]
+        # Realistic family shared payout account inside cohort (5%)
+        pay_pick = co["pay_accts"][idx % 10] if rng.random() < 0.05 else co["pay_accts"][idx]
 
         rows.append(
             {
                 "claim_id": f"clm_{claim_counter:07d}",
-                "policy_token": policies[idx % len(policies)],
-                "claimant_token": claimants[idx],
-                "provider_token": prov_pick,
-                "agent_token": agents[int(rng.integers(0, len(agents)))],
+                "policy_token": co["policies"][idx],
+                "claimant_token": co["claimants"][idx],
+                "provider_token": co["providers"][int(rng.integers(0, len(co["providers"])))],
+                "agent_token": co["agents"][int(rng.integers(0, len(co["agents"])))],
                 "claim_type": ctype,
                 "claim_amount": amt,
                 "policy_start_date": pol_start,
@@ -434,15 +479,22 @@ def generate_insurance_claims_dataset(n_claims: int = 2400, seed: int = 42) -> p
         claim_counter += 1
 
     while len(rows) < n_claims:
-        d_off = float(rng.uniform(0.5, 59.5))
-        sp = _split_index(d_off)
+        co = fraud_cohorts[int(rng.integers(0, len(fraud_cohorts)))]
+        d_off = float(rng.uniform(co["d_lo"], co["d_hi"]))
         sub_dt = base_dt + timedelta(days=d_off)
 
-        c_provs = coll_prov_pools[sp]
-        c_agts = coll_agt_pools[sp]
-        c_pays = shared_pay_pools[sp]
-        c_custs = fraud_cust_pools[sp]
-        c_hashes = dup_hash_pools[sp]
+        # In mixed cohorts, 30% of fraud involves local providers/agents inside the cohort (mixed legit+fraud component)
+        if co["role"] == "mixed" and rng.random() < 0.30:
+            c_provs = co["providers"][:2]
+            c_agts = co["agents"][:2]
+            c_custs = co["claimants"][:10]
+        else:
+            c_provs = co["c_provs"]
+            c_agts = co["c_agts"]
+            c_custs = co["c_custs"]
+
+        c_pays = co["c_pays"]
+        c_hashes = co["c_hashes"]
 
         pattern = str(
             rng.choice(
@@ -458,107 +510,55 @@ def generate_insurance_claims_dataset(n_claims: int = 2400, seed: int = 42) -> p
         ctype = str(rng.choice(claim_types[:3], p=[0.5, 0.35, 0.15]))
         base_amt = type_baselines[ctype]
         cust = c_custs[int(rng.integers(0, len(c_custs)))]
-        pol = f"pol_f_{sp}_{int(rng.integers(1, 80)):03d}"
+        pol = f"pol_f_c{co['cid']:02d}_{int(rng.integers(1, 30)):03d}"
 
         if pattern == "duplicate_doc_hash":
-            pol_start = sub_dt - timedelta(days=int(rng.integers(40, 360)))
-            inc_dt = sub_dt - timedelta(days=int(rng.integers(1, 8)))
+            pol_start = sub_dt - timedelta(days=int(rng.integers(60, 650)))
+            inc_dt = sub_dt - timedelta(days=int(rng.integers(1, 10)))
             doc_h = [c_hashes[int(rng.integers(0, len(c_hashes)))]]
-            amt = float(np.round(base_amt * rng.uniform(1.1, 2.2), 2))
-            rows.append(
-                {
-                    "claim_id": f"clm_{claim_counter:07d}",
-                    "policy_token": pol,
-                    "claimant_token": cust,
-                    "provider_token": c_provs[int(rng.integers(0, len(c_provs)))],
-                    "agent_token": c_agts[int(rng.integers(0, len(c_agts)))],
-                    "claim_type": ctype,
-                    "claim_amount": amt,
-                    "policy_start_date": pol_start,
-                    "incident_date": inc_dt,
-                    "submission_date": sub_dt,
-                    "payment_account_token": c_pays[int(rng.integers(0, len(c_pays)))],
-                    "supporting_document_hashes": doc_h,
-                    "claim_status": "SUBMITTED",
-                    "is_fraud_label": 1,
-                    "is_duplicate_label": 1,
-                    "fraud_pattern": "duplicate_doc_hash",
-                }
-            )
+            amt = float(np.round(base_amt * rng.uniform(0.85, 2.2), 2))
+            is_dup = 1
         elif pattern == "suspiciously_early_claim":
             days_since_start = int(rng.integers(1, 14))
             pol_start = sub_dt - timedelta(days=days_since_start + int(rng.integers(1, 4)))
             inc_dt = pol_start + timedelta(days=days_since_start)
-            amt = float(np.round(base_amt * rng.uniform(2.1, 4.2), 2))
-            rows.append(
-                {
-                    "claim_id": f"clm_{claim_counter:07d}",
-                    "policy_token": pol,
-                    "claimant_token": cust,
-                    "provider_token": c_provs[int(rng.integers(0, len(c_provs)))],
-                    "agent_token": c_agts[int(rng.integers(0, len(c_agts)))],
-                    "claim_type": ctype,
-                    "claim_amount": amt,
-                    "policy_start_date": pol_start,
-                    "incident_date": inc_dt,
-                    "submission_date": sub_dt,
-                    "payment_account_token": c_pays[int(rng.integers(0, len(c_pays)))],
-                    "supporting_document_hashes": [_doc_hash(f"early_{claim_counter}")],
-                    "claim_status": "SUBMITTED",
-                    "is_fraud_label": 1,
-                    "is_duplicate_label": 0,
-                    "fraud_pattern": "suspiciously_early_claim",
-                }
-            )
+            doc_h = [_doc_hash(f"early_{claim_counter}")]
+            amt = float(np.round(base_amt * rng.uniform(1.8, 4.2), 2))
+            is_dup = 0
         elif pattern == "shared_payment_cluster":
-            pol_start = sub_dt - timedelta(days=int(rng.integers(25, 200)))
-            inc_dt = sub_dt - timedelta(days=int(rng.integers(1, 7)))
-            amt = float(np.round(base_amt * rng.uniform(1.5, 3.0), 2))
-            rows.append(
-                {
-                    "claim_id": f"clm_{claim_counter:07d}",
-                    "policy_token": pol,
-                    "claimant_token": cust,
-                    "provider_token": c_provs[int(rng.integers(0, len(c_provs)))],
-                    "agent_token": c_agts[int(rng.integers(0, len(c_agts)))],
-                    "claim_type": ctype,
-                    "claim_amount": amt,
-                    "policy_start_date": pol_start,
-                    "incident_date": inc_dt,
-                    "submission_date": sub_dt,
-                    "payment_account_token": c_pays[int(rng.integers(0, len(c_pays)))],
-                    "supporting_document_hashes": [_doc_hash(f"paycluster_{claim_counter}")],
-                    "claim_status": "SUBMITTED",
-                    "is_fraud_label": 1,
-                    "is_duplicate_label": 0,
-                    "fraud_pattern": "shared_payment_cluster",
-                }
-            )
+            pol_start = sub_dt - timedelta(days=int(rng.integers(45, 580)))
+            inc_dt = sub_dt - timedelta(days=int(rng.integers(1, 9)))
+            doc_h = [_doc_hash(f"paycluster_{claim_counter}")]
+            amt = float(np.round(base_amt * rng.uniform(1.2, 3.0), 2))
+            is_dup = 0
         else:
-            pol_start = sub_dt - timedelta(days=int(rng.integers(15, 220)))
-            inc_dt = sub_dt - timedelta(days=int(rng.integers(1, 10)))
-            mult = rng.uniform(1.05, 1.95) if rng.random() < 0.40 else rng.uniform(2.1, 4.4)
+            pol_start = sub_dt - timedelta(days=int(rng.integers(35, 620)))
+            inc_dt = sub_dt - timedelta(days=int(rng.integers(1, 11)))
+            doc_h = [_doc_hash(f"collusion_{claim_counter}")]
+            mult = rng.uniform(0.90, 1.95) if rng.random() < 0.45 else rng.uniform(2.0, 4.4)
             amt = float(np.round(base_amt * mult, 2))
-            rows.append(
-                {
-                    "claim_id": f"clm_{claim_counter:07d}",
-                    "policy_token": pol,
-                    "claimant_token": cust,
-                    "provider_token": c_provs[int(rng.integers(0, len(c_provs)))],
-                    "agent_token": c_agts[int(rng.integers(0, len(c_agts)))],
-                    "claim_type": ctype,
-                    "claim_amount": amt,
-                    "policy_start_date": pol_start,
-                    "incident_date": inc_dt,
-                    "submission_date": sub_dt,
-                    "payment_account_token": c_pays[int(rng.integers(0, len(c_pays)))],
-                    "supporting_document_hashes": [_doc_hash(f"collusion_{claim_counter}")],
-                    "claim_status": "SUBMITTED",
-                    "is_fraud_label": 1,
-                    "is_duplicate_label": 0,
-                    "fraud_pattern": "provider_agent_collusion",
-                }
-            )
+            is_dup = 0
+
+        rows.append(
+            {
+                "claim_id": f"clm_{claim_counter:07d}",
+                "policy_token": pol,
+                "claimant_token": cust,
+                "provider_token": c_provs[int(rng.integers(0, len(c_provs)))],
+                "agent_token": c_agts[int(rng.integers(0, len(c_agts)))],
+                "claim_type": ctype,
+                "claim_amount": amt,
+                "policy_start_date": pol_start,
+                "incident_date": inc_dt,
+                "submission_date": sub_dt,
+                "payment_account_token": c_pays[int(rng.integers(0, len(c_pays)))],
+                "supporting_document_hashes": doc_h,
+                "claim_status": "SUBMITTED",
+                "is_fraud_label": 1,
+                "is_duplicate_label": is_dup,
+                "fraud_pattern": pattern,
+            }
+        )
         claim_counter += 1
 
     df = pd.DataFrame(rows).sort_values("submission_date").reset_index(drop=True)
@@ -567,42 +567,11 @@ def generate_insurance_claims_dataset(n_claims: int = 2400, seed: int = 42) -> p
 
 
 def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame:
-    """Generate chronologically ordered synthetic NBFC/Lending applications with disjoint split fraud rings."""
+    """Generate chronologically ordered NBFC/Lending applications across independent cohorts."""
     rng = np.random.default_rng(seed)
     base_dt = datetime(2026, 9, 1, 0, 0, tzinfo=timezone.utc)
 
-    applicants = [f"app_cust_{i:04d}" for i in range(1, 1801)]
-    devices = [f"ldev_{i:04d}" for i in range(1, 1301)]
-    bank_accts = [f"lbank_{i:04d}" for i in range(1, 1601)]
-    introducers = [f"intro_{i:04d}" for i in range(1, 69)]
-
-    # Disjoint anomaly entity pools across train/val/test
-    f_app_pools = [
-        [f"app_fcust_tr_{i:03d}" for i in range(1, 200)],
-        [f"app_fcust_va_{i:03d}" for i in range(1, 80)],
-        [f"app_fcust_te_{i:03d}" for i in range(1, 80)],
-    ]
-    shared_dev_pools = [
-        [f"ldev_ring_tr_{i:02d}" for i in range(1, 9)],
-        [f"ldev_ring_va_{i:02d}" for i in range(1, 6)],
-        [f"ldev_ring_te_{i:02d}" for i in range(1, 6)],
-    ]
-    shared_bank_pools = [
-        [f"lbank_ring_tr_{i:02d}" for i in range(1, 9)],
-        [f"lbank_ring_va_{i:02d}" for i in range(1, 6)],
-        [f"lbank_ring_te_{i:02d}" for i in range(1, 6)],
-    ]
-    risky_intro_pools = [
-        [f"intro_ring_tr_{i:02d}" for i in range(1, 7)],
-        [f"intro_ring_va_{i:02d}" for i in range(1, 5)],
-        [f"intro_ring_te_{i:02d}" for i in range(1, 5)],
-    ]
-    reused_doc_pools = [
-        [_doc_hash(f"reused_kyc_tr_{i}") for i in range(1, 16)],
-        [_doc_hash(f"reused_kyc_va_{i}") for i in range(1, 8)],
-        [_doc_hash(f"reused_kyc_te_{i}") for i in range(1, 8)],
-    ]
-
+    n_cohorts = 15 if n_apps < 600 else 25
     loan_types = ["PERSONAL_LOAN", "MSME_WORKING_CAPITAL", "TWO_WHEELER", "CONSUMER_DURABLE", "GOLD_LOAN"]
     income_bands = ["BAND_LOW", "BAND_LOWER_MID", "BAND_MID", "BAND_UPPER_MID", "BAND_HIGH"]
     band_limit = {
@@ -613,28 +582,56 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
         "BAND_HIGH": 1500000.0,
     }
 
+    cohorts: list[dict[str, Any]] = []
+    for c in range(n_cohorts):
+        sp = _cohort_split(c, n_cohorts)
+        d_lo, d_hi = _day_window_for_split(sp)
+        role_mod = c % 5
+        role = "pure_legit" if role_mod in (0, 2) else ("mixed" if role_mod in (1, 3) else "fraud_ring")
+        n_app = 60
+        cohorts.append({
+            "cid": c,
+            "sp": sp,
+            "d_lo": d_lo,
+            "d_hi": d_hi,
+            "role": role,
+            "applicants": [f"app_cust_c{c:02d}_{i:03d}" for i in range(n_app)],
+            "devices": [f"ldev_c{c:02d}_{i:03d}" for i in range(45)],
+            "bank_accts": [f"lbank_c{c:02d}_{i:03d}" for i in range(52)],
+            "introducers": [f"intro_c{c:02d}_{i:02d}" for i in range(3)],
+            "f_apps": [f"app_fcust_c{c:02d}_{i:02d}" for i in range(12)],
+            "s_devs": [f"ldev_ring_c{c:02d}_{i:02d}" for i in range(9)],
+            "s_banks": [f"lbank_ring_c{c:02d}_{i:02d}" for i in range(5)],
+            "r_intros": [f"intro_ring_c{c:02d}_{i:02d}" for i in range(2)],
+            "r_docs": [_doc_hash(f"reused_kyc_c{c:02d}_{i}") for i in range(3)],
+        })
+
+    legit_cohorts = [co for co in cohorts if co["role"] in ("pure_legit", "mixed")]
+    fraud_cohorts = [co for co in cohorts if co["role"] in ("mixed", "fraud_ring")]
+
     rows: list[dict[str, Any]] = []
     n_legit = int(n_apps * 0.84)
-    ts_days = np.sort(rng.uniform(0, 60, size=n_legit))
 
-    for i, d in enumerate(ts_days, start=1):
-        ts = base_dt + timedelta(days=float(d))
-        idx = int(rng.integers(0, len(applicants)))
+    for i in range(1, n_legit + 1):
+        co = legit_cohorts[int(rng.integers(0, len(legit_cohorts)))]
+        ts = base_dt + timedelta(days=float(rng.uniform(co["d_lo"], co["d_hi"])))
+        idx = int(rng.integers(0, len(co["applicants"])))
         band = str(rng.choice(income_bands, p=[0.18, 0.26, 0.30, 0.18, 0.08]))
-        req_mult = rng.uniform(1.05, 1.85) if rng.random() < 0.08 else rng.uniform(0.25, 1.05)
+        req_mult = rng.uniform(1.05, 1.95) if rng.random() < 0.09 else rng.uniform(0.25, 1.05)
         req_amt = float(np.round(band_limit[band] * req_mult, 2))
-        dev_pick = devices[idx % 450] if rng.random() < 0.04 else devices[idx % len(devices)]
-        intro_pick = introducers[int(rng.integers(0, len(introducers)))] if rng.random() < 0.65 else None
+        dev_pick = co["devices"][idx % 6] if rng.random() < 0.24 else co["devices"][idx % len(co["devices"])]
+        bank_pick = co["bank_accts"][idx % 12] if rng.random() < 0.10 else co["bank_accts"][idx % len(co["bank_accts"])]
+        intro_pick = co["introducers"][int(rng.integers(0, len(co["introducers"])))] if rng.random() < 0.60 else None
         rows.append(
             {
                 "application_id": f"loan_{i:07d}",
-                "applicant_token": applicants[idx],
+                "applicant_token": co["applicants"][idx],
                 "loan_type": str(rng.choice(loan_types)),
                 "requested_amount": req_amt,
                 "income_band": band,
                 "application_timestamp": ts,
                 "device_token": dev_pick,
-                "bank_account_token": bank_accts[idx % len(bank_accts)],
+                "bank_account_token": bank_pick,
                 "introducer_token": intro_pick,
                 "document_hashes": [_doc_hash(f"kyc_{i}_{k}") for k in range(int(rng.integers(1, 3)))],
                 "is_anomaly_label": 0,
@@ -644,15 +641,19 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
 
     counter = len(rows) + 1
     while len(rows) < n_apps:
-        d_off = float(rng.uniform(0.5, 59.5))
-        sp = _split_index(d_off)
-        ts = base_dt + timedelta(days=d_off)
+        co = fraud_cohorts[int(rng.integers(0, len(fraud_cohorts)))]
+        ts = base_dt + timedelta(days=float(rng.uniform(co["d_lo"], co["d_hi"])))
 
-        f_apps = f_app_pools[sp]
-        s_devs = shared_dev_pools[sp]
-        s_banks = shared_bank_pools[sp]
-        r_intros = risky_intro_pools[sp]
-        r_docs = reused_doc_pools[sp]
+        if co["role"] == "mixed" and rng.random() < 0.30:
+            s_devs = co["devices"][:6]
+            r_intros = co["introducers"][:1]
+        else:
+            s_devs = co["s_devs"]
+            r_intros = co["r_intros"]
+
+        f_apps = co["f_apps"]
+        s_banks = co["s_banks"]
+        r_docs = co["r_docs"]
 
         pattern = str(
             rng.choice(
@@ -662,6 +663,7 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
         )
         band = str(rng.choice(income_bands[:4]))
         n_docs = int(rng.integers(1, 3))
+
         if pattern == "repeated_application":
             idx = int(rng.integers(0, len(f_apps)))
             dev = s_devs[idx % len(s_devs)]
@@ -674,7 +676,7 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
                         "application_id": f"loan_{counter:07d}",
                         "applicant_token": f_apps[idx],
                         "loan_type": "PERSONAL_LOAN",
-                        "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.85, 2.3), 2)),
+                        "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.75, 2.3), 2)),
                         "income_band": band,
                         "application_timestamp": ts + timedelta(hours=step * 3),
                         "device_token": dev,
@@ -693,7 +695,7 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
                     "application_id": f"loan_{counter:07d}",
                     "applicant_token": f_apps[idx],
                     "loan_type": "MSME_WORKING_CAPITAL",
-                    "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.9, 2.5), 2)),
+                    "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.85, 2.5), 2)),
                     "income_band": band,
                     "application_timestamp": ts,
                     "device_token": s_devs[int(rng.integers(0, len(s_devs)))],
@@ -712,7 +714,7 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
                     "application_id": f"loan_{counter:07d}",
                     "applicant_token": f_apps[idx],
                     "loan_type": "PERSONAL_LOAN",
-                    "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.75, 2.0), 2)),
+                    "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.70, 2.0), 2)),
                     "income_band": band,
                     "application_timestamp": ts,
                     "device_token": s_devs[int(rng.integers(0, len(s_devs)))],
@@ -732,7 +734,7 @@ def generate_lending_dataset(n_apps: int = 2400, seed: int = 42) -> pd.DataFrame
                     "application_id": f"loan_{counter:07d}",
                     "applicant_token": f_apps[idx],
                     "loan_type": "CONSUMER_DURABLE",
-                    "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.95, 2.8), 2)),
+                    "requested_amount": float(np.round(band_limit[band] * rng.uniform(0.85, 2.8), 2)),
                     "income_band": band,
                     "application_timestamp": ts,
                     "device_token": s_devs[int(rng.integers(0, len(s_devs)))],

@@ -1,0 +1,333 @@
+{
+  "zero_shot_dormant_reactivation": {
+    "split_counts": {
+      "train_zero_shot": {
+        "total": 2962,
+        "pos": 520,
+        "dormant_pos": 0
+      },
+      "val_zero_shot": {
+        "total": 1004,
+        "pos": 131,
+        "dormant_pos": 0
+      },
+      "test_unseen_dormant": {
+        "total": 893,
+        "pos": 8,
+        "neg": 885
+      }
+    },
+    "pure_lightgbm_zero_shot": {
+      "val_threshold": 0.55,
+      "pos_prob_range": [
+        0.00022,
+        0.03204
+      ],
+      "metrics": {
+        "threshold": 0.55,
+        "accuracy": 0.9754,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "roc_auc": 0.8025,
+        "pr_auc": 0.0273,
+        "precision_at_k": 0.025,
+        "recall_at_capacity": 0.5,
+        "false_positive_rate": 0.0158,
+        "false_negative_rate": 1.0,
+        "brier_score": 0.023,
+        "confusion_matrix": {
+          "tn": 871,
+          "fp": 14,
+          "fn": 8,
+          "tp": 0
+        },
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0026,
+            "fraction_positive": 0.0093
+          },
+          {
+            "mean_predicted": 0.1637,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.3236,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.4541,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.5538,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.7174,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.7704,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.9686,
+            "fraction_positive": 0.0
+          }
+        ],
+        "support": {
+          "total": 893,
+          "positives": 8
+        }
+      }
+    },
+    "rule_assisted_fusion_zero_shot": {
+      "val_threshold": 0.43,
+      "gate_passed": false,
+      "gate_reasons": [
+        "Precision 0.3684 is below 0.80",
+        "F1-score 0.5185 is below 0.80"
+      ],
+      "metrics": {
+        "threshold": 0.43,
+        "accuracy": 0.9854,
+        "precision": 0.3684,
+        "recall": 0.875,
+        "f1_score": 0.5185,
+        "roc_auc": 0.9678,
+        "pr_auc": 0.2519,
+        "precision_at_k": 0.0437,
+        "recall_at_capacity": 0.875,
+        "false_positive_rate": 0.0136,
+        "false_negative_rate": 0.125,
+        "brier_score": 0.0128,
+        "confusion_matrix": {
+          "tn": 873,
+          "fp": 12,
+          "fn": 1,
+          "tp": 7
+        },
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0305,
+            "fraction_positive": 0.0012
+          },
+          {
+            "mean_predicted": 0.174,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.3546,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.4326,
+            "fraction_positive": 0.3333
+          },
+          {
+            "mean_predicted": 0.5489,
+            "fraction_positive": 0.0
+          },
+          {
+            "mean_predicted": 0.8384,
+            "fraction_positive": 0.0
+          }
+        ],
+        "support": {
+          "total": 893,
+          "positives": 8
+        }
+      }
+    }
+  },
+  "amlsim_graphsage": {
+    "torch_geometric_available": false,
+    "implementation": "Inductive 2-Hop Mean+Max GraphSAGE Aggregation (NumPy + Scikit-Learn/LightGBM)",
+    "unseen_test_nodes": 20000,
+    "unseen_test_positives": 1804,
+    "models": {
+      "graphsage_2hop_mlp": {
+        "threshold": 0.54,
+        "accuracy": 0.9736,
+        "precision": 0.9505,
+        "recall": 0.7456,
+        "f1_score": 0.8357,
+        "roc_auc": 0.9632,
+        "pr_auc": 0.8977,
+        "precision_at_k": 0.7625,
+        "recall_at_capacity": 0.8453,
+        "false_positive_rate": 0.0038,
+        "false_negative_rate": 0.2544,
+        "brier_score": 0.0215,
+        "confusion_matrix": {
+          "tn": 18126,
+          "fp": 70,
+          "fn": 459,
+          "tp": 1345
+        },
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0073,
+            "fraction_positive": 0.0153
+          },
+          {
+            "mean_predicted": 0.1768,
+            "fraction_positive": 0.211
+          },
+          {
+            "mean_predicted": 0.3111,
+            "fraction_positive": 0.3831
+          },
+          {
+            "mean_predicted": 0.4387,
+            "fraction_positive": 0.4505
+          },
+          {
+            "mean_predicted": 0.5605,
+            "fraction_positive": 0.5714
+          },
+          {
+            "mean_predicted": 0.6925,
+            "fraction_positive": 0.5873
+          },
+          {
+            "mean_predicted": 0.8079,
+            "fraction_positive": 0.7455
+          },
+          {
+            "mean_predicted": 0.9956,
+            "fraction_positive": 0.992
+          }
+        ],
+        "support": {
+          "total": 20000,
+          "positives": 1804
+        }
+      },
+      "graphsage_2hop_lgbm": {
+        "threshold": 0.73,
+        "accuracy": 0.9762,
+        "precision": 0.9445,
+        "recall": 0.7827,
+        "f1_score": 0.856,
+        "roc_auc": 0.9713,
+        "pr_auc": 0.912,
+        "precision_at_k": 0.7775,
+        "recall_at_capacity": 0.862,
+        "false_positive_rate": 0.0046,
+        "false_negative_rate": 0.2173,
+        "brier_score": 0.0211,
+        "confusion_matrix": {
+          "tn": 18113,
+          "fp": 83,
+          "fn": 392,
+          "tp": 1412
+        },
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0106,
+            "fraction_positive": 0.0105
+          },
+          {
+            "mean_predicted": 0.1753,
+            "fraction_positive": 0.1217
+          },
+          {
+            "mean_predicted": 0.3065,
+            "fraction_positive": 0.1748
+          },
+          {
+            "mean_predicted": 0.4354,
+            "fraction_positive": 0.2532
+          },
+          {
+            "mean_predicted": 0.559,
+            "fraction_positive": 0.2951
+          },
+          {
+            "mean_predicted": 0.6867,
+            "fraction_positive": 0.4071
+          },
+          {
+            "mean_predicted": 0.8075,
+            "fraction_positive": 0.5766
+          },
+          {
+            "mean_predicted": 0.994,
+            "fraction_positive": 0.9846
+          }
+        ],
+        "support": {
+          "total": 20000,
+          "positives": 1804
+        }
+      },
+      "graphsage_2hop_calibrated_hybrid": {
+        "threshold": 0.35,
+        "accuracy": 0.9755,
+        "precision": 0.9163,
+        "recall": 0.8016,
+        "f1_score": 0.8551,
+        "roc_auc": 0.971,
+        "pr_auc": 0.9092,
+        "precision_at_k": 0.7805,
+        "recall_at_capacity": 0.8653,
+        "false_positive_rate": 0.0073,
+        "false_negative_rate": 0.1984,
+        "brier_score": 0.0196,
+        "confusion_matrix": {
+          "tn": 18064,
+          "fp": 132,
+          "fn": 358,
+          "tp": 1446
+        },
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0081,
+            "fraction_positive": 0.0143
+          },
+          {
+            "mean_predicted": 0.1586,
+            "fraction_positive": 0.242
+          },
+          {
+            "mean_predicted": 0.3309,
+            "fraction_positive": 0.3312
+          },
+          {
+            "mean_predicted": 0.4208,
+            "fraction_positive": 0.5789
+          },
+          {
+            "mean_predicted": 0.5368,
+            "fraction_positive": 0.5714
+          },
+          {
+            "mean_predicted": 0.6572,
+            "fraction_positive": 0.8214
+          },
+          {
+            "mean_predicted": 0.8167,
+            "fraction_positive": 0.875
+          },
+          {
+            "mean_predicted": 0.9938,
+            "fraction_positive": 0.9946
+          }
+        ],
+        "support": {
+          "total": 20000,
+          "positives": 1804
+        }
+      }
+    },
+    "best_model": "graphsage_2hop_lgbm",
+    "gate_passed": false,
+    "gate_reasons": [
+      "Recall 0.7827 is below 0.80"
+    ],
+    "peripheral_ring_recall_step_eq_neg1": 0.5673,
+    "hub_trigger_recall_step_ge_0": 1.0
+  }
+}

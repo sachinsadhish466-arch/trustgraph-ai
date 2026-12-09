@@ -1,0 +1,95 @@
+{
+  "benchmarked_at": "2026-12-09T07:44:33.254219+00:00",
+  "environment_mode": "Local single-process FastAPI TestClient + SQLite (WAL) + NetworkX + FAISS (not multi-node production cluster)",
+  "machine_specs": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpu_cores": 12,
+    "total_ram_gb": 7.68,
+    "available_ram_gb": 0.79,
+    "python_version": "3.14.10"
+  },
+  "api_latency_ms": {
+    "health_ready": {
+      "n": 25,
+      "mean_ms": 9.91,
+      "p50_ms": 9.97,
+      "p95_ms": 11.67,
+      "p99_ms": 12.15,
+      "max_ms": 12.29
+    },
+    "transactions_score": {
+      "n": 30,
+      "mean_ms": 183.22,
+      "p50_ms": 102.44,
+      "p95_ms": 230.22,
+      "p99_ms": 1454.07,
+      "max_ms": 1951.94
+    },
+    "cases_list_db_query": {
+      "n": 20,
+      "mean_ms": 18.7,
+      "p50_ms": 17.34,
+      "p95_ms": 26.22,
+      "p99_ms": 31.44,
+      "max_ms": 32.74
+    },
+    "graph_network_traversal": {
+      "n": 20,
+      "mean_ms": 29.66,
+      "p50_ms": 27.3,
+      "p95_ms": 44.03,
+      "p99_ms": 52.37,
+      "max_ms": 54.46
+    },
+    "copilot_rag_chat": {
+      "n": 10,
+      "mean_ms": 70.59,
+      "p50_ms": 65.91,
+      "p95_ms": 98.38,
+      "p99_ms": 106.62,
+      "max_ms": 108.68
+    }
+  },
+  "concurrency_test": {
+    "workers": 8,
+    "requests": 40,
+    "success_200": 40,
+    "errors": 0,
+    "wall_seconds": 4.677,
+    "throughput_req_per_sec": 8.55,
+    "latency": {
+      "n": 40,
+      "mean_ms": 764.52,
+      "p50_ms": 187.85,
+      "p95_ms": 3824.07,
+      "p99_ms": 4491.29,
+      "max_ms": 4644.46
+    }
+  },
+  "streaming_pipeline_throughput": {
+    "events_submitted": 100,
+    "processed_valid": 90,
+    "duplicates_skipped": 5,
+    "dlq_routed": 5,
+    "wall_seconds": 8.549,
+    "events_per_sec": 11.7
+  },
+  "batch_and_drift": {
+    "etl_5000_rows_seconds": 0.575,
+    "etl_engine": "pandas",
+    "drift_analysis_seconds": 7.336,
+    "evidently_html_generated": false,
+    "drifted_features": [
+      "sender_unique_receivers",
+      "receiver_unique_senders"
+    ]
+  },
+  "resource_consumption": {
+    "rss_start_mb": 0.0,
+    "rss_end_mb": 0.0,
+    "process_cpu_seconds": 38.02,
+    "wall_seconds": 34.48
+  }
+}

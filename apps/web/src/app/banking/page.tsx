@@ -12,13 +12,13 @@ export default function BankingRiskPage() {
 
   const [form, setForm] = useState({
     transaction_id: `tx_live_${Date.now().toString().slice(-6)}`,
-    sender_account_token: "acct_0015",
-    receiver_account_token: "acct_0490",
+    sender_account_token: "acct_c00_0001",
+    receiver_account_token: "acct_mule_c02_00",
     amount: 72000,
     transaction_type: "UPI_P2P",
     payment_channel: "MOBILE_APP",
-    device_token: "dev_0342",
-    ip_token: "ip_0212",
+    device_token: "dev_ring_c02_00",
+    ip_token: "ip_ring_c02_00",
     beneficiary_age: 1,
   });
 

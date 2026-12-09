@@ -57,12 +57,29 @@ docker compose up -d --build
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.run_leakage_audit
 .\.venv\Scripts\python.exe -m scripts.validate_datasets
-.\.venv\Scripts\python.exe -m ml.training.external_benchmarks
+.\.venv\Scripts\python.exe -m ml.evaluation.provenance
+.\.venv\Scripts\python.exe -m scripts.run_readiness_benchmarks
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-## Documentation Index
+> **Readiness Classification:** Portfolio-Ready / Controlled Pilot Demonstrator (**54/54 `pytest` passing + Next.js 15 production build verified**). Runs strictly on synthetic and research datasets. See [Master Completion Report](reports/TRUSTGRAPH_AI_MASTER_COMPLETION_REPORT.md) and [Production Readiness Assessment](reports/PRODUCTION_READINESS_ASSESSMENT.md) for deployment status and institutional prerequisites.
+
+## Documentation & Portfolio Index
+- [Master Completion Report](reports/TRUSTGRAPH_AI_MASTER_COMPLETION_REPORT.md)
+- [Master Project Audit](reports/MASTER_PROJECT_AUDIT.md)
+- [Cloud & Portfolio Deployment Guide](docs/CLOUD_DEPLOYMENT_GUIDE.md)
+- [LinkedIn Launch Post Draft](portfolio/LINKEDIN_LAUNCH_POST.md) · [Demo Walkthrough](portfolio/DEMO_WALKTHROUGH.md) · [Screenshots Checklist](portfolio/PROJECT_SCREENSHOTS_CHECKLIST.md)
+- [Phase 1B Final Summary](reports/PHASE_1B_FINAL_SUMMARY.md) · [Phase 1C Final Summary](reports/PHASE_1C_FINAL_SUMMARY.md)
+- [Final Executive Project Report](reports/FINAL_EXECUTIVE_PROJECT_REPORT.md)
+- [Production Readiness Assessment](reports/PRODUCTION_READINESS_ASSESSMENT.md)
+- [Security & Privacy Audit](reports/SECURITY_AND_PRIVACY_AUDIT.md)
+- [End-to-End Test Report](reports/END_TO_END_TEST_REPORT.md)
+- [Performance & Load Test Report](reports/PERFORMANCE_AND_LOAD_TEST_REPORT.md)
+- [Deployment Verification Report](reports/DEPLOYMENT_VERIFICATION_REPORT.md)
+- [MLOps Readiness Report](reports/MLOPS_READINESS_REPORT.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [API Documentation](docs/API_DOCUMENTATION.md)
+- [Installation & Deployment Guide](docs/INSTALLATION_AND_DEPLOYMENT.md)
 - [Initial Repository Audit](docs/INITIAL_REPOSITORY_AUDIT.md)
 - [Development Progress & Audit](docs/DEVELOPMENT_PROGRESS.md)
 - [Data Provenance](docs/DATA_PROVENANCE.md)

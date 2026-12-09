@@ -1,0 +1,314 @@
+[
+  {
+    "source_dataset": "banking",
+    "dataset_version": "v1",
+    "source_file_path": "data/synthetic/banking/banking_v1.parquet",
+    "source_sha256": "0db9d43fe25fbd4afcb3c5c0e7ee410fe9b69600fa060a1b5a82fbe942307d55",
+    "partitions": {
+      "train": {
+        "file_path": "data/processed/banking/train.parquet",
+        "file_size": 101593,
+        "row_count": 2977,
+        "sha256": "5fd5a08fa1193dd28b6f08a6300ebac9a00fe7704e3c0e4076856ee15508befb"
+      },
+      "validation": {
+        "file_path": "data/processed/banking/validation.parquet",
+        "file_size": 41026,
+        "row_count": 1010,
+        "sha256": "6090d513ea4b4f15c2fc5b4f514f5425a38414aa3ec04199ae36cc2650c24c2e"
+      },
+      "test": {
+        "file_path": "data/processed/banking/test.parquet",
+        "file_size": 40643,
+        "row_count": 1013,
+        "sha256": "2f3388ac2b1c112a61549c04535aae6a30b0883a85c5c1e4efdc781fc55d4d65"
+      }
+    },
+    "training_row_count": 2977,
+    "validation_row_count": 1010,
+    "test_row_count": 1013,
+    "split_algorithm": "ml.evaluation.entity_isolation.split_by_joint_entity_components",
+    "split_seed": 42,
+    "entity_isolation_dimensions": [
+      {
+        "namespace": "account",
+        "column": "sender_account_token"
+      },
+      {
+        "namespace": "account",
+        "column": "receiver_account_token"
+      },
+      {
+        "namespace": "device",
+        "column": "device_token"
+      },
+      {
+        "namespace": "ip",
+        "column": "ip_token"
+      }
+    ],
+    "component_counts": {
+      "num_components": 30,
+      "largest_component_size": 240,
+      "component_split_violations": 0
+    },
+    "class_distributions": {
+      "train": {
+        "total": 2977,
+        "pos": 535,
+        "neg": 2442,
+        "pos_pct": 17.97
+      },
+      "validation": {
+        "total": 1010,
+        "pos": 137,
+        "neg": 873,
+        "pos_pct": 13.56
+      },
+      "test": {
+        "total": 1013,
+        "pos": 128,
+        "neg": 885,
+        "pos_pct": 12.64
+      }
+    },
+    "overlap_verification_status": {
+      "status": "PASS",
+      "max_cross_partition_overlap": 0
+    }
+  },
+  {
+    "source_dataset": "insurance",
+    "dataset_version": "v1",
+    "source_file_path": "data/synthetic/insurance/insurance_v1.parquet",
+    "source_sha256": "faed69581b961a640f5954f65b980f49b75849f7c95aac95944baf8b13b63cff",
+    "partitions": {
+      "train": {
+        "file_path": "data/processed/insurance/train.parquet",
+        "file_size": 149430,
+        "row_count": 1549,
+        "sha256": "31f1c842dcba62ae3de4a37449d8f095e78dd6b71bf907e31fbce07912531400"
+      },
+      "validation": {
+        "file_path": "data/processed/insurance/validation.parquet",
+        "file_size": 57886,
+        "row_count": 525,
+        "sha256": "03d7fc13ec417c4f12e8082541d5e23ff6e589dd296f380058437781336c3a0f"
+      },
+      "test": {
+        "file_path": "data/processed/insurance/test.parquet",
+        "file_size": 58163,
+        "row_count": 526,
+        "sha256": "703a48aaaff4b964517d62c8cae4a42c6061e50ceeec4a184b4a8161c63cc414"
+      }
+    },
+    "training_row_count": 1549,
+    "validation_row_count": 525,
+    "test_row_count": 526,
+    "split_algorithm": "ml.evaluation.entity_isolation.split_by_joint_entity_components",
+    "split_seed": 42,
+    "entity_isolation_dimensions": [
+      {
+        "namespace": "claimant",
+        "column": "claimant_token"
+      },
+      {
+        "namespace": "provider",
+        "column": "provider_token"
+      },
+      {
+        "namespace": "agent",
+        "column": "agent_token"
+      },
+      {
+        "namespace": "payment",
+        "column": "payment_account_token"
+      }
+    ],
+    "component_counts": {
+      "num_components": 25,
+      "largest_component_size": 152,
+      "component_split_violations": 0
+    },
+    "class_distributions": {
+      "train": {
+        "total": 1549,
+        "pos": 287,
+        "neg": 1262,
+        "pos_pct": 18.53
+      },
+      "validation": {
+        "total": 525,
+        "pos": 97,
+        "neg": 428,
+        "pos_pct": 18.48
+      },
+      "test": {
+        "total": 526,
+        "pos": 84,
+        "neg": 442,
+        "pos_pct": 15.97
+      }
+    },
+    "overlap_verification_status": {
+      "status": "PASS",
+      "max_cross_partition_overlap": 0
+    }
+  },
+  {
+    "source_dataset": "lending",
+    "dataset_version": "v1",
+    "source_file_path": "data/synthetic/lending/lending_v1.parquet",
+    "source_sha256": "aa6fcabc0b3585c06bb96601c28fcda8e5ce7276b7811666b3de73871d9e8018",
+    "partitions": {
+      "train": {
+        "file_path": "data/processed/lending/train.parquet",
+        "file_size": 124287,
+        "row_count": 1560,
+        "sha256": "ee1e65a4f14220973aa4b76923d36c112daacc66f0e6f1a7884e2793c5a3d163"
+      },
+      "validation": {
+        "file_path": "data/processed/lending/validation.parquet",
+        "file_size": 46524,
+        "row_count": 520,
+        "sha256": "49b318881d287319a89e43e22b65a01c58e66a3b7a05f6a994fc48bffeb72ff1"
+      },
+      "test": {
+        "file_path": "data/processed/lending/test.parquet",
+        "file_size": 46842,
+        "row_count": 520,
+        "sha256": "4c2c65b6a8d465b8f621ea598b15e52048a73a1a2dd19020bf9eaec15158ee80"
+      }
+    },
+    "training_row_count": 1560,
+    "validation_row_count": 520,
+    "test_row_count": 520,
+    "split_algorithm": "ml.evaluation.entity_isolation.split_by_joint_entity_components",
+    "split_seed": 42,
+    "entity_isolation_dimensions": [
+      {
+        "namespace": "applicant",
+        "column": "applicant_token"
+      },
+      {
+        "namespace": "device",
+        "column": "device_token"
+      },
+      {
+        "namespace": "bank",
+        "column": "bank_account_token"
+      },
+      {
+        "namespace": "introducer",
+        "column": "introducer_token"
+      }
+    ],
+    "component_counts": {
+      "num_components": 92,
+      "largest_component_size": 145,
+      "component_split_violations": 0
+    },
+    "class_distributions": {
+      "train": {
+        "total": 1560,
+        "pos": 247,
+        "neg": 1313,
+        "pos_pct": 15.83
+      },
+      "validation": {
+        "total": 520,
+        "pos": 91,
+        "neg": 429,
+        "pos_pct": 17.5
+      },
+      "test": {
+        "total": 520,
+        "pos": 78,
+        "neg": 442,
+        "pos_pct": 15.0
+      }
+    },
+    "overlap_verification_status": {
+      "status": "PASS",
+      "max_cross_partition_overlap": 0
+    }
+  },
+  {
+    "source_dataset": "hard_banking",
+    "dataset_version": "v1",
+    "source_file_path": "data/synthetic/hard_banking/hard_banking_v1.parquet",
+    "source_sha256": "74fe2eb61cbc708a2128e65f1649667a938f499f4a647b7cb4a6c38dafc1d669",
+    "partitions": {
+      "train": {
+        "file_path": "data/processed/hard_banking/train.parquet",
+        "file_size": 85962,
+        "row_count": 2375,
+        "sha256": "5f7d53791f961b4f74257a5646f3b45a3b937b2f3b57d15461333d397a8839a5"
+      },
+      "validation": {
+        "file_path": "data/processed/hard_banking/validation.parquet",
+        "file_size": 35792,
+        "row_count": 813,
+        "sha256": "4375be6ee083bfe4acdfc94dec9b13b807fb0a9ac6f9ac7216fb498fb59eec60"
+      },
+      "test": {
+        "file_path": "data/processed/hard_banking/test.parquet",
+        "file_size": 35997,
+        "row_count": 812,
+        "sha256": "6b1aaf75a6cd8396f4aae179f36b9e911e4dde46ee765a1b6e26c50a54cb995d"
+      }
+    },
+    "training_row_count": 2375,
+    "validation_row_count": 813,
+    "test_row_count": 812,
+    "split_algorithm": "ml.evaluation.entity_isolation.split_by_joint_entity_components",
+    "split_seed": 42,
+    "entity_isolation_dimensions": [
+      {
+        "namespace": "account",
+        "column": "sender_account_token"
+      },
+      {
+        "namespace": "account",
+        "column": "receiver_account_token"
+      },
+      {
+        "namespace": "device",
+        "column": "device_token"
+      },
+      {
+        "namespace": "ip",
+        "column": "ip_token"
+      }
+    ],
+    "component_counts": {
+      "num_components": 25,
+      "largest_component_size": 230,
+      "component_split_violations": 0
+    },
+    "class_distributions": {
+      "train": {
+        "total": 2375,
+        "pos": 379,
+        "neg": 1996,
+        "pos_pct": 15.96
+      },
+      "validation": {
+        "total": 813,
+        "pos": 139,
+        "neg": 674,
+        "pos_pct": 17.1
+      },
+      "test": {
+        "total": 812,
+        "pos": 122,
+        "neg": 690,
+        "pos_pct": 15.02
+      }
+    },
+    "overlap_verification_status": {
+      "status": "PASS",
+      "max_cross_partition_overlap": 0
+    }
+  }
+]

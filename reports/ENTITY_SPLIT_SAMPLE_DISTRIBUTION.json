@@ -1,0 +1,263 @@
+{
+  "banking": {
+    "total_records": 5000,
+    "before_sender_only_gss": {
+      "train": {
+        "total": 2749,
+        "pos": 390,
+        "neg": 2359,
+        "pos_pct": 14.19
+      },
+      "val": {
+        "total": 1001,
+        "pos": 160,
+        "neg": 841,
+        "pos_pct": 15.98
+      },
+      "test": {
+        "total": 1250,
+        "pos": 250,
+        "neg": 1000,
+        "pos_pct": 20.0
+      }
+    },
+    "after_joint_component_isolation": {
+      "status": "BLOCKED",
+      "viable": false,
+      "block_reasons": [
+        "Giant connected component (largest=4200/5000) left non-viable partition(s): train(total=4200, pos=0, neg=4200), val(total=466, pos=466, neg=0), test(total=334, pos=334, neg=0)"
+      ],
+      "num_components": 4,
+      "largest_component_size": 4200,
+      "top_10_component_sizes": [
+        4200,
+        466,
+        178,
+        156
+      ],
+      "entity_counts": {
+        "account": 848,
+        "device": 468,
+        "ip": 318
+      },
+      "excluded_records": 0,
+      "partitions": {
+        "train": {
+          "total": 4200,
+          "pos": 0,
+          "neg": 4200,
+          "pos_pct": 0.0
+        },
+        "val": {
+          "total": 466,
+          "pos": 466,
+          "neg": 0,
+          "pos_pct": 100.0
+        },
+        "test": {
+          "total": 334,
+          "pos": 334,
+          "neg": 0,
+          "pos_pct": 100.0
+        }
+      }
+    }
+  },
+  "insurance": {
+    "total_records": 2600,
+    "before_sender_only_gss": {
+      "train": {
+        "total": 1488,
+        "pos": 273,
+        "neg": 1215,
+        "pos_pct": 18.35
+      },
+      "val": {
+        "total": 481,
+        "pos": 80,
+        "neg": 401,
+        "pos_pct": 16.63
+      },
+      "test": {
+        "total": 631,
+        "pos": 115,
+        "neg": 516,
+        "pos_pct": 18.23
+      }
+    },
+    "after_joint_component_isolation": {
+      "status": "BLOCKED",
+      "viable": false,
+      "block_reasons": [
+        "Giant connected component (largest=2132/2600) left non-viable partition(s): train(total=2132, pos=0, neg=2132), val(total=267, pos=267, neg=0), test(total=201, pos=201, neg=0)"
+      ],
+      "num_components": 4,
+      "largest_component_size": 2132,
+      "top_10_component_sizes": [
+        2132,
+        267,
+        113,
+        88
+      ],
+      "entity_counts": {
+        "claimant": 1051,
+        "provider": 124,
+        "agent": 93,
+        "payment": 797
+      },
+      "excluded_records": 0,
+      "partitions": {
+        "train": {
+          "total": 2132,
+          "pos": 0,
+          "neg": 2132,
+          "pos_pct": 0.0
+        },
+        "val": {
+          "total": 267,
+          "pos": 267,
+          "neg": 0,
+          "pos_pct": 100.0
+        },
+        "test": {
+          "total": 201,
+          "pos": 201,
+          "neg": 0,
+          "pos_pct": 100.0
+        }
+      }
+    }
+  },
+  "lending": {
+    "total_records": 2600,
+    "before_sender_only_gss": {
+      "train": {
+        "total": 1457,
+        "pos": 225,
+        "neg": 1232,
+        "pos_pct": 15.44
+      },
+      "val": {
+        "total": 493,
+        "pos": 88,
+        "neg": 405,
+        "pos_pct": 17.85
+      },
+      "test": {
+        "total": 650,
+        "pos": 103,
+        "neg": 547,
+        "pos_pct": 15.85
+      }
+    },
+    "after_joint_component_isolation": {
+      "status": "BLOCKED",
+      "viable": false,
+      "block_reasons": [
+        "Giant connected component (largest=1991/2600) left non-viable partition(s): train(total=1991, pos=0, neg=1991)"
+      ],
+      "num_components": 158,
+      "largest_component_size": 1991,
+      "top_10_component_sizes": [
+        1991,
+        235,
+        92,
+        89,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "entity_counts": {
+        "applicant": 1488,
+        "device": 1032,
+        "bank": 1187,
+        "introducer": 82
+      },
+      "excluded_records": 0,
+      "partitions": {
+        "train": {
+          "total": 1991,
+          "pos": 0,
+          "neg": 1991,
+          "pos_pct": 0.0
+        },
+        "val": {
+          "total": 305,
+          "pos": 235,
+          "neg": 70,
+          "pos_pct": 77.05
+        },
+        "test": {
+          "total": 304,
+          "pos": 181,
+          "neg": 123,
+          "pos_pct": 59.54
+        }
+      }
+    }
+  },
+  "hard_overlapping_banking": {
+    "total_records": 4000,
+    "before_sender_only_gss": {
+      "train": {
+        "total": 2304,
+        "pos": 391,
+        "neg": 1913,
+        "pos_pct": 16.97
+      },
+      "val": {
+        "total": 727,
+        "pos": 124,
+        "neg": 603,
+        "pos_pct": 17.06
+      },
+      "test": {
+        "total": 969,
+        "pos": 125,
+        "neg": 844,
+        "pos_pct": 12.9
+      }
+    },
+    "after_joint_component_isolation": {
+      "status": "BLOCKED",
+      "viable": false,
+      "block_reasons": [
+        "Giant connected component (largest=4000/4000) left non-viable partition(s): val(total=0, pos=0, neg=0), test(total=0, pos=0, neg=0)"
+      ],
+      "num_components": 1,
+      "largest_component_size": 4000,
+      "top_10_component_sizes": [
+        4000
+      ],
+      "entity_counts": {
+        "account": 670,
+        "device": 408,
+        "ip": 250
+      },
+      "excluded_records": 0,
+      "partitions": {
+        "train": {
+          "total": 4000,
+          "pos": 640,
+          "neg": 3360,
+          "pos_pct": 16.0
+        },
+        "val": {
+          "total": 0,
+          "pos": 0,
+          "neg": 0,
+          "pos_pct": 0.0
+        },
+        "test": {
+          "total": 0,
+          "pos": 0,
+          "neg": 0,
+          "pos_pct": 0.0
+        }
+      }
+    }
+  }
+}

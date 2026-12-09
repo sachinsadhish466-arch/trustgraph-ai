@@ -5,23 +5,47 @@ import { apiFetch } from "@/lib/api";
 import { GraphExplorerCanvas } from "@/components/GraphExplorerCanvas";
 
 export default function GraphExplorerPage() {
-  const [entityId, setEntityId] = useState("acct_0485");
+  const [entityId, setEntityId] = useState("");
   const [depth, setDepth] = useState(2);
   const [network, setNetwork] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadGraph = async (target: string, d: number) => {
+    if (!target.trim()) return;
+    setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch(`/accounts/${encodeURIComponent(target)}/network?depth=${d}&limit=80`);
+      const res = await apiFetch(`/accounts/${encodeURIComponent(target.trim())}/network?depth=${d}&limit=80`);
       setNetwork(res);
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadGraph(entityId, depth);
+    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const requested = params?.get("entity");
+    if (requested) {
+      setEntityId(requested);
+      loadGraph(requested, depth);
+      return;
+    }
+    apiFetch("/graph/suspicious-networks")
+      .then((r) => {
+        const seedEntity =
+          r.mule_hubs?.[0]?.account_token ||
+          r.shared_device_rings?.[0]?.accounts?.[0] ||
+          "acct_c00_0001";
+        setEntityId(seedEntity);
+        return loadGraph(seedEntity, depth);
+      })
+      .catch(() => {
+        setEntityId("acct_c00_0001");
+        loadGraph("acct_c00_0001", depth);
+      });
   }, []);
 
   return (

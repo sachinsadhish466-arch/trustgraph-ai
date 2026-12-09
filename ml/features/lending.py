@@ -63,7 +63,8 @@ def compute_lending_features_batch(df: pd.DataFrame) -> pd.DataFrame:
         dev = row.device_token
         bank = row.bank_account_token
         intro = getattr(row, "introducer_token", None)
-        docs = list(getattr(row, "document_hashes", []) or [])
+        raw_docs = getattr(row, "document_hashes", None)
+        docs = [] if raw_docs is None else list(raw_docs)
 
         prior_list = app_times[applicant]
         prior_48h = sum(1 for t in prior_list if (ts_sec - t) <= 48 * 3600.0)

@@ -1,0 +1,246 @@
+{
+  "banking": {
+    "total": 5000,
+    "num_components": 4,
+    "isolated_size1": 0,
+    "largest": 4200,
+    "mixed_legit_and_fraud_components": 0,
+    "top_components": [
+      {
+        "cid": 0,
+        "size": 4200,
+        "legit": 4200,
+        "fraud": 0
+      },
+      {
+        "cid": 1,
+        "size": 466,
+        "legit": 0,
+        "fraud": 466
+      },
+      {
+        "cid": 2,
+        "size": 178,
+        "legit": 0,
+        "fraud": 178
+      },
+      {
+        "cid": 3,
+        "size": 156,
+        "legit": 0,
+        "fraud": 156
+      }
+    ],
+    "dimension_ablation_largest": {
+      "without_sender_account_token": {
+        "num_comps": 4,
+        "largest": 4200
+      },
+      "without_receiver_account_token": {
+        "num_comps": 4,
+        "largest": 4200
+      },
+      "without_device_token": {
+        "num_comps": 4,
+        "largest": 4200
+      },
+      "without_ip_token": {
+        "num_comps": 4,
+        "largest": 4200
+      }
+    },
+    "entity_counts": {
+      "account": 848,
+      "device": 468,
+      "ip": 318
+    }
+  },
+  "insurance": {
+    "total": 2600,
+    "num_components": 4,
+    "isolated_size1": 0,
+    "largest": 2132,
+    "mixed_legit_and_fraud_components": 0,
+    "top_components": [
+      {
+        "cid": 0,
+        "size": 2132,
+        "legit": 2132,
+        "fraud": 0
+      },
+      {
+        "cid": 1,
+        "size": 267,
+        "legit": 0,
+        "fraud": 267
+      },
+      {
+        "cid": 2,
+        "size": 113,
+        "legit": 0,
+        "fraud": 113
+      },
+      {
+        "cid": 3,
+        "size": 88,
+        "legit": 0,
+        "fraud": 88
+      }
+    ],
+    "dimension_ablation_largest": {
+      "without_claimant_token": {
+        "num_comps": 4,
+        "largest": 2132
+      },
+      "without_provider_token": {
+        "num_comps": 4,
+        "largest": 2132
+      },
+      "without_agent_token": {
+        "num_comps": 4,
+        "largest": 2132
+      },
+      "without_payment_account_token": {
+        "num_comps": 4,
+        "largest": 2132
+      }
+    },
+    "entity_counts": {
+      "claimant": 1051,
+      "provider": 124,
+      "agent": 93,
+      "payment": 797
+    }
+  },
+  "lending": {
+    "total": 2600,
+    "num_components": 158,
+    "isolated_size1": 122,
+    "largest": 1991,
+    "mixed_legit_and_fraud_components": 0,
+    "top_components": [
+      {
+        "cid": 0,
+        "size": 1991,
+        "legit": 1991,
+        "fraud": 0
+      },
+      {
+        "cid": 3,
+        "size": 235,
+        "legit": 0,
+        "fraud": 235
+      },
+      {
+        "cid": 131,
+        "size": 92,
+        "legit": 0,
+        "fraud": 92
+      },
+      {
+        "cid": 98,
+        "size": 89,
+        "legit": 0,
+        "fraud": 89
+      },
+      {
+        "cid": 9,
+        "size": 3,
+        "legit": 3,
+        "fraud": 0
+      },
+      {
+        "cid": 28,
+        "size": 3,
+        "legit": 3,
+        "fraud": 0
+      },
+      {
+        "cid": 30,
+        "size": 3,
+        "legit": 3,
+        "fraud": 0
+      },
+      {
+        "cid": 66,
+        "size": 3,
+        "legit": 3,
+        "fraud": 0
+      },
+      {
+        "cid": 77,
+        "size": 3,
+        "legit": 3,
+        "fraud": 0
+      },
+      {
+        "cid": 79,
+        "size": 3,
+        "legit": 3,
+        "fraud": 0
+      }
+    ],
+    "dimension_ablation_largest": {
+      "without_applicant_token": {
+        "num_comps": 158,
+        "largest": 1991
+      },
+      "without_device_token": {
+        "num_comps": 243,
+        "largest": 1896
+      },
+      "without_bank_account_token": {
+        "num_comps": 170,
+        "largest": 1974
+      },
+      "without_introducer_token": {
+        "num_comps": 872,
+        "largest": 235
+      }
+    },
+    "entity_counts": {
+      "applicant": 1488,
+      "device": 1032,
+      "bank": 1187,
+      "introducer": 82
+    }
+  },
+  "hard_overlapping_banking": {
+    "total": 4000,
+    "num_components": 1,
+    "isolated_size1": 0,
+    "largest": 4000,
+    "mixed_legit_and_fraud_components": 1,
+    "top_components": [
+      {
+        "cid": 0,
+        "size": 4000,
+        "legit": 3360,
+        "fraud": 640
+      }
+    ],
+    "dimension_ablation_largest": {
+      "without_sender_account_token": {
+        "num_comps": 1,
+        "largest": 4000
+      },
+      "without_receiver_account_token": {
+        "num_comps": 1,
+        "largest": 4000
+      },
+      "without_device_token": {
+        "num_comps": 1,
+        "largest": 4000
+      },
+      "without_ip_token": {
+        "num_comps": 1,
+        "largest": 4000
+      }
+    },
+    "entity_counts": {
+      "account": 670,
+      "device": 408,
+      "ip": 250
+    }
+  }
+}

@@ -171,6 +171,7 @@ def score_banking_transaction(
         receiver=event.receiver_account_token,
         device_token=event.device_token,
         ip_token=event.ip_token,
+        cutoff_ts=event.timestamp,
     )
 
     features = compute_single_banking_features(
@@ -336,6 +337,7 @@ def score_insurance_claim(
         provider_token=event.provider_token,
         agent_token=event.agent_token,
         payment_account_token=event.payment_account_token,
+        cutoff_ts=event.submission_date,
     )
     if doc_reuse > 0:
         graph_signals["indicators"].append({
@@ -377,6 +379,7 @@ def score_insurance_claim(
         payment_account_token=event.payment_account_token,
         claim_amount=event.claim_amount,
         claim_type=event.claim_type,
+        timestamp=event.submission_date,
     )
 
     latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
@@ -504,6 +507,7 @@ def score_loan_application(
         device_token=event.device_token,
         bank_account_token=event.bank_account_token,
         introducer_token=event.introducer_token,
+        cutoff_ts=event.application_timestamp,
     )
     if doc_reuse > 0:
         graph_signals["indicators"].append({
@@ -540,6 +544,7 @@ def score_loan_application(
         bank_account_token=event.bank_account_token,
         introducer_token=event.introducer_token,
         requested_amount=event.requested_amount,
+        timestamp=event.application_timestamp,
     )
 
     latency_ms = round((time.perf_counter() - start) * 1000.0, 2)

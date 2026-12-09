@@ -1,15 +1,15 @@
 # TRUSTGRAPH AI — System Architecture
 
 ## 1. Monorepo Layout
-- `apps/web/`: Next.js 15 + React 19 + TypeScript + Tailwind CSS enterprise console (18 operational pages).
+- `apps/web/`: Next.js 15 + React 19 + TypeScript + Tailwind CSS enterprise console (`19` operational `page.tsx` routes, all API-wired).
 - `backend/`: FastAPI application, versioned REST API v1, SQLAlchemy 2 ORM, RBAC security, rate limiter, scoring orchestration, and LangGraph copilot.
-- `ml/`: Domain-isolated causal feature engineering (`banking`, `insurance`, `lending`), multi-model training, calibration, SHAP explainability, rules engine, and model registry promotion gates.
-- `graph/`: Dual-backend entity graph engine (Neo4j Cypher mirror + NetworkX in-memory store).
-- `rag/`: FAISS vector store indexing curated RBI, FIU-IND, IRDAI, and internal governance policies.
+- `ml/`: Domain-isolated causal feature engineering (`banking`, `insurance`, `lending`, separated `ml/lending/credit_risk.py`), feature provenance gate (`ml/evaluation/provenance.py`), multi-model training, calibration, SHAP explainability, rules engine, and model registry promotion gates.
+- `graph/`: Dual-backend entity graph engine (Neo4j Cypher mirror + NetworkX in-memory store with `cutoff_ts` strict temporal filtering).
+- `rag/`: FAISS vector store indexing curated RBI, FIU-IND, IRDAI policies (`PolicyVectorStore`) and GNOTHEIA v2 insurance scenarios (`GnotheiaContextStore`).
 - `streaming/`: Event-driven transaction pipeline supporting Kafka/Redpanda (`aiokafka`) and an in-process async bus with idempotency, retries, and DLQ.
-- `database/`: Alembic schema migrations and deterministic synthetic data generators/seeders.
-- `monitoring/`: Evidently feature drift analysis and Prometheus/OpenTelemetry instrumentation.
-- `tests/`: Unit, integration, security, and performance benchmarks.
+- `database/`: Alembic schema migrations (`0001_initial`) and deterministic disjoint-pool synthetic data generators/seeders.
+- `monitoring/`: Evidently/SciPy KS feature drift analysis (`monitoring/drift.py`) and Prometheus/Grafana/OpenTelemetry instrumentation.
+- `tests/` & `reports/`: Unit, integration, E2E, security, performance, and governance regression tests (`25/25` passing), plus machine-verified audit reports.
 
 ## 2. Real-Time Scoring & Investigation Pipeline
 

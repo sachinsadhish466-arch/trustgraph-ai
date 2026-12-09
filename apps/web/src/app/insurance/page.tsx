@@ -10,13 +10,13 @@ export default function InsuranceDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     claim_id: `clm_live_${Date.now().toString().slice(-5)}`,
-    policy_token: "pol_0210",
-    claimant_token: "clm_cust_0210",
-    provider_token: "prov_0112",
-    agent_token: "agt_0084",
+    policy_token: "pol_c00_001",
+    claimant_token: "clm_cust_c00_001",
+    provider_token: "prov_coll_c02_00",
+    agent_token: "agt_coll_c02_00",
     claim_type: "HEALTH_HOSPITALIZATION",
     claim_amount: 245000,
-    payment_account_token: "pay_ring_02",
+    payment_account_token: "pay_ring_c02_00",
     doc_hash: "sha256_demo_invoice_001",
   });
 

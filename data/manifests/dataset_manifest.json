@@ -1,0 +1,368 @@
+[
+  {
+    "dataset_name": "banking",
+    "dataset_version": "v1",
+    "file_path": "data/synthetic/banking/banking_v1.parquet",
+    "file_format": "parquet",
+    "file_size": 164626,
+    "row_count": 5000,
+    "column_count": 15,
+    "random_seed": 42,
+    "generator_function": "database.seed.generators.generate_banking_dataset(n_transactions=5000, seed=42)",
+    "generator_version": "eda7524b0b42e85b51ee73f45681fdc0466ffb45:phase1b-cohort-v1",
+    "generation_timestamp": "2026-12-09T08:36:28.508134+00:00",
+    "positive_count": 800,
+    "negative_count": 4200,
+    "feature_schema": [
+      {
+        "name": "transaction_id",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "timestamp",
+        "dtype": "datetime64[us, UTC]",
+        "nullable": false
+      },
+      {
+        "name": "sender_account_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "receiver_account_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "amount",
+        "dtype": "float64",
+        "nullable": false
+      },
+      {
+        "name": "currency",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "transaction_type",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "payment_channel",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "merchant_token",
+        "dtype": "str",
+        "nullable": true
+      },
+      {
+        "name": "device_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "ip_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "beneficiary_age",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "transaction_status",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "is_fraud_label",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "fraud_pattern",
+        "dtype": "str",
+        "nullable": false
+      }
+    ],
+    "sha256_checksum": "0db9d43fe25fbd4afcb3c5c0e7ee410fe9b69600fa060a1b5a82fbe942307d55",
+    "canonical_content_sha256": "0b9b308604357aac93848ea90a4ae8647c6dee38049b476db8fcf310ebee4078"
+  },
+  {
+    "dataset_name": "insurance",
+    "dataset_version": "v1",
+    "file_path": "data/synthetic/insurance/insurance_v1.parquet",
+    "file_format": "parquet",
+    "file_size": 243315,
+    "row_count": 2600,
+    "column_count": 16,
+    "random_seed": 42,
+    "generator_function": "database.seed.generators.generate_insurance_claims_dataset(n_claims=2600, seed=42)",
+    "generator_version": "eda7524b0b42e85b51ee73f45681fdc0466ffb45:phase1b-cohort-v1",
+    "generation_timestamp": "2026-12-09T08:36:28.508134+00:00",
+    "positive_count": 468,
+    "negative_count": 2132,
+    "feature_schema": [
+      {
+        "name": "claim_id",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "policy_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "claimant_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "provider_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "agent_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "claim_type",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "claim_amount",
+        "dtype": "float64",
+        "nullable": false
+      },
+      {
+        "name": "policy_start_date",
+        "dtype": "datetime64[us, UTC]",
+        "nullable": false
+      },
+      {
+        "name": "incident_date",
+        "dtype": "datetime64[us, UTC]",
+        "nullable": false
+      },
+      {
+        "name": "submission_date",
+        "dtype": "datetime64[us, UTC]",
+        "nullable": false
+      },
+      {
+        "name": "payment_account_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "supporting_document_hashes",
+        "dtype": "object",
+        "nullable": false
+      },
+      {
+        "name": "claim_status",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "is_fraud_label",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "is_duplicate_label",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "fraud_pattern",
+        "dtype": "str",
+        "nullable": false
+      }
+    ],
+    "sha256_checksum": "faed69581b961a640f5954f65b980f49b75849f7c95aac95944baf8b13b63cff",
+    "canonical_content_sha256": "d9fa8a767e23b43d9c9b1f15722f0713362225a1a3ab11d6c458d5e8fd0a2070"
+  },
+  {
+    "dataset_name": "lending",
+    "dataset_version": "v1",
+    "file_path": "data/synthetic/lending/lending_v1.parquet",
+    "file_format": "parquet",
+    "file_size": 200948,
+    "row_count": 2600,
+    "column_count": 12,
+    "random_seed": 42,
+    "generator_function": "database.seed.generators.generate_lending_dataset(n_apps=2600, seed=42)",
+    "generator_version": "eda7524b0b42e85b51ee73f45681fdc0466ffb45:phase1b-cohort-v1",
+    "generation_timestamp": "2026-12-09T08:36:28.508134+00:00",
+    "positive_count": 416,
+    "negative_count": 2184,
+    "feature_schema": [
+      {
+        "name": "application_id",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "applicant_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "loan_type",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "requested_amount",
+        "dtype": "float64",
+        "nullable": false
+      },
+      {
+        "name": "income_band",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "application_timestamp",
+        "dtype": "datetime64[us, UTC]",
+        "nullable": false
+      },
+      {
+        "name": "device_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "bank_account_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "introducer_token",
+        "dtype": "str",
+        "nullable": true
+      },
+      {
+        "name": "document_hashes",
+        "dtype": "object",
+        "nullable": false
+      },
+      {
+        "name": "is_anomaly_label",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "anomaly_pattern",
+        "dtype": "str",
+        "nullable": false
+      }
+    ],
+    "sha256_checksum": "aa6fcabc0b3585c06bb96601c28fcda8e5ce7276b7811666b3de73871d9e8018",
+    "canonical_content_sha256": "c3e9c41e709f43797620f59e9b0c3cf53eca77f8362a0843faf7c61438bb8ff4"
+  },
+  {
+    "dataset_name": "hard_banking",
+    "dataset_version": "v1",
+    "file_path": "data/synthetic/hard_banking/hard_banking_v1.parquet",
+    "file_format": "parquet",
+    "file_size": 138180,
+    "row_count": 4000,
+    "column_count": 15,
+    "random_seed": 101,
+    "generator_function": "ml.evaluation.generator_and_validation_audit.generate_hard_overlapping_banking(n_transactions=4000, seed=101)",
+    "generator_version": "eda7524b0b42e85b51ee73f45681fdc0466ffb45:phase1b-cohort-v1",
+    "generation_timestamp": "2026-12-09T08:36:28.508134+00:00",
+    "positive_count": 640,
+    "negative_count": 3360,
+    "feature_schema": [
+      {
+        "name": "transaction_id",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "timestamp",
+        "dtype": "datetime64[us, UTC]",
+        "nullable": false
+      },
+      {
+        "name": "sender_account_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "receiver_account_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "amount",
+        "dtype": "float64",
+        "nullable": false
+      },
+      {
+        "name": "currency",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "transaction_type",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "payment_channel",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "merchant_token",
+        "dtype": "object",
+        "nullable": true
+      },
+      {
+        "name": "device_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "ip_token",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "beneficiary_age",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "transaction_status",
+        "dtype": "str",
+        "nullable": false
+      },
+      {
+        "name": "is_fraud_label",
+        "dtype": "int64",
+        "nullable": false
+      },
+      {
+        "name": "fraud_pattern",
+        "dtype": "str",
+        "nullable": false
+      }
+    ],
+    "sha256_checksum": "74fe2eb61cbc708a2128e65f1649667a938f499f4a647b7cb4a6c38dafc1d669",
+    "canonical_content_sha256": "4b57be58249d527051042df42be7a2141591f12780b86fd1e3f2f213ec519917"
+  }
+]

@@ -1,0 +1,1248 @@
+{
+  "internal_features": [
+    {
+      "feature_name": "log_amount",
+      "domain": "banking_internal",
+      "source_columns": [
+        "amount"
+      ],
+      "transformation": "log1p(amount)",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "amount_vs_sender_avg",
+      "domain": "banking_internal",
+      "source_columns": [
+        "amount",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "amount / mean(sender.amount | ts < t)",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "tx_count_1h",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "count(sender tx in [t-1h, t))",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "tx_count_24h",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "count(sender tx in [t-24h, t))",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "amount_sum_1h",
+      "domain": "banking_internal",
+      "source_columns": [
+        "amount",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "log1p(sum(sender.amount in [t-1h, t)))",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "amount_sum_24h",
+      "domain": "banking_internal",
+      "source_columns": [
+        "amount",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "log1p(sum(sender.amount in [t-24h, t)))",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "time_since_last_tx_hours",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "(t - max(ts < t)) / 3600s",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "is_dormant_reactivation",
+      "domain": "banking_internal",
+      "source_columns": [
+        "amount",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "1 if gap>=360h and amount>=25k",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "is_night_hour",
+      "domain": "banking_internal",
+      "source_columns": [
+        "timestamp"
+      ],
+      "transformation": "1 if hour<=4 or hour>=22",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "beneficiary_age",
+      "domain": "banking_internal",
+      "source_columns": [
+        "beneficiary_age"
+      ],
+      "transformation": "days since beneficiary added before tx",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "is_new_beneficiary",
+      "domain": "banking_internal",
+      "source_columns": [
+        "beneficiary_age"
+      ],
+      "transformation": "1 if beneficiary_age <= 5",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "is_first_time_pair",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "receiver_account_token",
+        "timestamp"
+      ],
+      "transformation": "1 if pair unseen for ts < t",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "sender_unique_receivers",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "receiver_account_token",
+        "timestamp"
+      ],
+      "transformation": "|{receivers}| for ts < t",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "receiver_unique_senders",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "receiver_account_token",
+        "timestamp"
+      ],
+      "transformation": "|{senders}| for ts < t",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "receiver_in_count_24h",
+      "domain": "banking_internal",
+      "source_columns": [
+        "receiver_account_token",
+        "timestamp"
+      ],
+      "transformation": "count(receiver inbound in [t-24h, t))",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "rapid_onward_ratio",
+      "domain": "banking_internal",
+      "source_columns": [
+        "amount",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "amount / inbound_to_sender_1h(< t)",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "shared_device_accounts",
+      "domain": "banking_internal",
+      "source_columns": [
+        "device_token",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "|{accounts on device}| for ts < t",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "shared_ip_accounts",
+      "domain": "banking_internal",
+      "source_columns": [
+        "ip_token",
+        "sender_account_token",
+        "timestamp"
+      ],
+      "transformation": "|{accounts on ip}| for ts < t",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "cycle_detected",
+      "domain": "banking_internal",
+      "source_columns": [
+        "sender_account_token",
+        "receiver_account_token",
+        "timestamp"
+      ],
+      "transformation": "2-3 hop return path using edges < t",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "is_upi_or_imps",
+      "domain": "banking_internal",
+      "source_columns": [
+        "transaction_type"
+      ],
+      "transformation": "1 if type in {UPI_P2P, IMPS, WALLET_TRANSFER}",
+      "calculation_timestamp": "event.timestamp (t)",
+      "availability_timestamp": "<= event.timestamp (strictly < t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Both batch loop and GraphIntelligenceStore cutoff_ts filter strictly < t."
+    },
+    {
+      "feature_name": "log_claim_amount",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "claim_amount"
+      ],
+      "transformation": "log1p(claim_amount)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "amount_vs_type_baseline",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "claim_amount",
+        "claim_type"
+      ],
+      "transformation": "claim_amount / static_type_baseline",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "days_policy_to_incident",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "policy_start_date",
+        "incident_date"
+      ],
+      "transformation": "(incident_date - policy_start_date) days",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "days_incident_to_submission",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "incident_date",
+        "submission_date"
+      ],
+      "transformation": "(submission_date - incident_date) days",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "is_early_claim",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "policy_start_date",
+        "incident_date"
+      ],
+      "transformation": "1 if days_policy_to_incident <= 20",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "doc_hash_reuse_count",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "supporting_document_hashes",
+        "submission_date"
+      ],
+      "transformation": "prior claims sharing hash (ts < t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "claimant_prior_claims",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "claimant_token",
+        "submission_date"
+      ],
+      "transformation": "prior claimant filings (ts < t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "policy_prior_claims",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "policy_token",
+        "submission_date"
+      ],
+      "transformation": "prior policy filings (ts < t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "shared_payment_claimants",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "payment_account_token",
+        "claimant_token",
+        "submission_date"
+      ],
+      "transformation": "|{claimants on payout acct}| (< t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "provider_claim_volume",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "provider_token",
+        "submission_date"
+      ],
+      "transformation": "prior provider claims (< t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "agent_claim_volume",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "agent_token",
+        "submission_date"
+      ],
+      "transformation": "prior agent claims (< t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "agent_provider_pair_count",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "agent_token",
+        "provider_token",
+        "submission_date"
+      ],
+      "transformation": "prior pair claims (< t)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "num_supporting_docs",
+      "domain": "insurance_internal",
+      "source_columns": [
+        "supporting_document_hashes"
+      ],
+      "transformation": "len(supporting_document_hashes)",
+      "calculation_timestamp": "event.submission_date (t)",
+      "availability_timestamp": "<= event.submission_date (< t for aggregates/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Causal claim ordering; GraphIntelligenceStore supports cutoff_ts < t."
+    },
+    {
+      "feature_name": "log_requested_amount",
+      "domain": "lending_internal",
+      "source_columns": [
+        "requested_amount"
+      ],
+      "transformation": "log1p(requested_amount)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "income_band_ordinal",
+      "domain": "lending_internal",
+      "source_columns": [
+        "income_band"
+      ],
+      "transformation": "ordinal mapping 1..5 (static)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "amount_to_income_limit_ratio",
+      "domain": "lending_internal",
+      "source_columns": [
+        "requested_amount",
+        "income_band"
+      ],
+      "transformation": "requested_amount / band_limit",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "applicant_prior_apps_48h",
+      "domain": "lending_internal",
+      "source_columns": [
+        "applicant_token",
+        "application_timestamp"
+      ],
+      "transformation": "count(apps in [t-48h, t))",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "applicant_total_prior_apps",
+      "domain": "lending_internal",
+      "source_columns": [
+        "applicant_token",
+        "application_timestamp"
+      ],
+      "transformation": "count(apps < t)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "doc_hash_reuse_count",
+      "domain": "lending_internal",
+      "source_columns": [
+        "document_hashes",
+        "application_timestamp"
+      ],
+      "transformation": "prior apps sharing KYC hash (< t)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "shared_device_applicants",
+      "domain": "lending_internal",
+      "source_columns": [
+        "device_token",
+        "applicant_token",
+        "application_timestamp"
+      ],
+      "transformation": "|{applicants on device}| (< t)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "shared_bank_applicants",
+      "domain": "lending_internal",
+      "source_columns": [
+        "bank_account_token",
+        "applicant_token",
+        "application_timestamp"
+      ],
+      "transformation": "|{applicants on bank}| (< t)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "introducer_volume",
+      "domain": "lending_internal",
+      "source_columns": [
+        "introducer_token",
+        "application_timestamp"
+      ],
+      "transformation": "prior apps from introducer (< t)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "has_introducer",
+      "domain": "lending_internal",
+      "source_columns": [
+        "introducer_token"
+      ],
+      "transformation": "1 if introducer_token present",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "num_documents",
+      "domain": "lending_internal",
+      "source_columns": [
+        "document_hashes"
+      ],
+      "transformation": "len(document_hashes)",
+      "calculation_timestamp": "event.application_timestamp (t)",
+      "availability_timestamp": "<= event.application_timestamp (< t for history/graph)",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Protected personal characteristics explicitly prohibited."
+    },
+    {
+      "feature_name": "amt_income_total",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "AMT_INCOME_TOTAL"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "amt_credit",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "AMT_CREDIT"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "amt_annuity",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "AMT_ANNUITY"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "amt_goods_price",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "AMT_GOODS_PRICE"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "credit_to_income_ratio",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "CREDIT_TO_INCOME_RATIO"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "annuity_to_income_ratio",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "ANNUITY_TO_INCOME_RATIO"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "ext_source_1",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "EXT_SOURCE_1"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "ext_source_2",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "EXT_SOURCE_2"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "ext_source_3",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "EXT_SOURCE_3"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    },
+    {
+      "feature_name": "days_employed_abs",
+      "domain": "credit_risk_repayment",
+      "source_columns": [
+        "DAYS_EMPLOYED_ABS"
+      ],
+      "transformation": "log1p / bounded financial affordability ratio (point-in-time intake)",
+      "calculation_timestamp": "application_submission_ts",
+      "availability_timestamp": "application_submission_ts",
+      "provenance": "pre_decision",
+      "causal_verified": true,
+      "notes": "Separated credit default repayment target (never mixed with fraud labels)."
+    }
+  ],
+  "external_insurance_100k": [
+    {
+      "feature_name": "accident_severity",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "age",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "policy_origination",
+      "provenance": "protected",
+      "safe_for_strict_intake": false,
+      "notes": "Protected demographic attribute"
+    },
+    {
+      "feature_name": "annual_income",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "approved_amount",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_settlement",
+      "provenance": "post_decision",
+      "safe_for_strict_intake": false,
+      "notes": "Zeroed out deterministically on Denied fraud claims"
+    },
+    {
+      "feature_name": "claim_amount",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "claim_duration_days",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_closure_or_processing_completion",
+      "provenance": "post_decision",
+      "safe_for_strict_intake": false,
+      "notes": "Duration until claim lifecycle resolution; unavailable at initial FNOL intake"
+    },
+    {
+      "feature_name": "claim_history_risk",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "claim_id",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_intake",
+      "provenance": "identifier",
+      "safe_for_strict_intake": false,
+      "notes": "Synthetic surrogate ID"
+    },
+    {
+      "feature_name": "claim_status",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_settlement",
+      "provenance": "post_decision",
+      "safe_for_strict_intake": false,
+      "notes": "Set to Denied deterministically when fraudulent==Yes"
+    },
+    {
+      "feature_name": "claim_submitted_at_night",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "coverage_amount",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "credit_score",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "customer_id",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_intake",
+      "provenance": "identifier",
+      "safe_for_strict_intake": false,
+      "notes": "Customer surrogate ID"
+    },
+    {
+      "feature_name": "customer_name",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_intake",
+      "provenance": "identifier",
+      "safe_for_strict_intake": false,
+      "notes": "PII surrogate name"
+    },
+    {
+      "feature_name": "deductible",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "deductible_plan",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "delayed_reporting",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "education_level",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "fraud_risk_score",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "post_investigation",
+      "provenance": "target",
+      "safe_for_strict_intake": false,
+      "notes": "Linear synthetic score used directly to derive target"
+    },
+    {
+      "feature_name": "fraudulent",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "post_investigation",
+      "provenance": "target",
+      "safe_for_strict_intake": false,
+      "notes": "Binary target label"
+    },
+    {
+      "feature_name": "gender",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "policy_origination",
+      "provenance": "protected",
+      "safe_for_strict_intake": false,
+      "notes": "Protected demographic attribute"
+    },
+    {
+      "feature_name": "gps_location_match",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "intake_telematics_api_or_field_inspection",
+      "provenance": "pre_decision_conditional",
+      "safe_for_strict_intake": false,
+      "notes": "Weight +15 if No; pre-decision only when digital FNOL telemetry is automated"
+    },
+    {
+      "feature_name": "hospital_visit",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "identity_verified",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "intake_ekyc_if_automated / manual_review_otherwise",
+      "provenance": "pre_decision_conditional",
+      "safe_for_strict_intake": false,
+      "notes": "Weight +20 if No; treated as pre-decision ONLY if automated eKYC completes prior to scoring"
+    },
+    {
+      "feature_name": "incident_location",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "incident_type",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "inconsistent_statements",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "adjuster_interview_review",
+      "provenance": "investigation_derived",
+      "safe_for_strict_intake": false,
+      "notes": "Weight +15; statement inconsistency requires claimant/adjuster interview post-FNOL"
+    },
+    {
+      "feature_name": "injuries",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "marital_status",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "policy_origination",
+      "provenance": "protected",
+      "safe_for_strict_intake": false,
+      "notes": "Protected demographic attribute"
+    },
+    {
+      "feature_name": "medical_cost",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "mileage",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "multiple_claims_last_year",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "occupation",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "ownership_type",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "payment_method",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "payout_amount",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_settlement",
+      "provenance": "post_decision",
+      "safe_for_strict_intake": false,
+      "notes": "Zeroed out deterministically on Denied fraud claims"
+    },
+    {
+      "feature_name": "police_report",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "policy_active",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "policy_duration_years",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "policy_id",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "claim_intake",
+      "provenance": "identifier",
+      "safe_for_strict_intake": false,
+      "notes": "Policy surrogate ID"
+    },
+    {
+      "feature_name": "policy_type",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "premium_amount",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "previous_claims",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "property_damage",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "rental_vehicle_cost",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "repair_cost",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "repair_shop_verified",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "intake_partner_registry_lookup",
+      "provenance": "pre_decision_conditional",
+      "safe_for_strict_intake": false,
+      "notes": "Pre-decision only via automated authorized-garage registry check"
+    },
+    {
+      "feature_name": "suspicious_documents",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "adjuster_siu_review (un-timestamped)",
+      "provenance": "investigation_derived",
+      "safe_for_strict_intake": false,
+      "notes": "Weight +25 vs threshold 22; in source schema represents post-intake document suspicion flag without intake forensics timestamp"
+    },
+    {
+      "feature_name": "total_loss",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "towing_cost",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "vehicle_age",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "vehicle_damage",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "vehicle_make",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "vehicle_model",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "vehicle_value",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "vehicle_year",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "weather_condition",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "witnesses",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    },
+    {
+      "feature_name": "years_with_company",
+      "domain": "external_insurance_100k",
+      "availability_timestamp": "fnol_claim_intake",
+      "provenance": "pre_decision",
+      "safe_for_strict_intake": true,
+      "notes": "Verified intake/policy/incident attribute"
+    }
+  ],
+  "external_amlsim": [
+    {
+      "feature_name": "fraudStep",
+      "provenance": "target",
+      "safe": false,
+      "notes": "Simulation trigger step label attribute \u2014 strictly excluded"
+    },
+    {
+      "feature_name": "nodeid",
+      "provenance": "identifier",
+      "safe": false,
+      "notes": "Raw node identifier \u2014 strictly excluded"
+    },
+    {
+      "feature_name": "causal_tx_graph_features",
+      "provenance": "pre_decision",
+      "safe": true,
+      "notes": "Computed up to scenario cutoff / causal step without fraudStep or isFraud"
+    }
+  ]
+}

@@ -76,11 +76,16 @@ def compute_classification_metrics(
     }
 
 
-def tune_threshold_on_validation(y_val: np.ndarray, y_val_prob: np.ndarray) -> float:
+def tune_threshold_on_validation(
+    y_val: np.ndarray,
+    y_val_prob: np.ndarray,
+    min_thresh: float = 0.20,
+) -> float:
     """Tune classification threshold strictly on validation data (never test data)."""
     best_thresh = 0.5
     best_score = -1.0
-    for thresh in np.linspace(0.20, 0.85, 66):
+    n_steps = max(11, int(round((0.85 - min_thresh) * 100)) + 1)
+    for thresh in np.linspace(min_thresh, 0.85, n_steps):
         y_pred = (y_val_prob >= thresh).astype(int)
         f1 = f1_score(y_val, y_pred, zero_division=0)
         acc = accuracy_score(y_val, y_pred)

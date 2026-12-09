@@ -1,0 +1,1457 @@
+{
+  "generator_seeds": {
+    "banking": 42,
+    "insurance": 42,
+    "lending": 42,
+    "hard_overlapping_banking": 101
+  },
+  "domains": {
+    "banking": {
+      "total_records": 5000,
+      "positive_count": 800,
+      "negative_count": 4200,
+      "positive_pct": 16.0,
+      "forbidden_fields_present": [],
+      "before_topology": {
+        "total": 5000,
+        "num_components": 4,
+        "isolated_size1": 0,
+        "largest": 4200,
+        "mixed_legit_and_fraud_components": 0,
+        "top_components": [
+          {
+            "cid": 0,
+            "size": 4200,
+            "legit": 4200,
+            "fraud": 0
+          },
+          {
+            "cid": 1,
+            "size": 466,
+            "legit": 0,
+            "fraud": 466
+          },
+          {
+            "cid": 2,
+            "size": 178,
+            "legit": 0,
+            "fraud": 178
+          },
+          {
+            "cid": 3,
+            "size": 156,
+            "legit": 0,
+            "fraud": 156
+          }
+        ],
+        "dimension_ablation_largest": {
+          "without_sender_account_token": {
+            "num_comps": 4,
+            "largest": 4200
+          },
+          "without_receiver_account_token": {
+            "num_comps": 4,
+            "largest": 4200
+          },
+          "without_device_token": {
+            "num_comps": 4,
+            "largest": 4200
+          },
+          "without_ip_token": {
+            "num_comps": 4,
+            "largest": 4200
+          }
+        },
+        "entity_counts": {
+          "account": 848,
+          "device": 468,
+          "ip": 318
+        }
+      },
+      "after_topology": {
+        "total_records": 5000,
+        "num_components": 30,
+        "isolated_size1": 0,
+        "largest_component_size": 240,
+        "largest_component_pct": 4.8,
+        "top_10_component_sizes": [
+          240,
+          238,
+          236,
+          236,
+          223,
+          222,
+          222,
+          214,
+          210,
+          209
+        ],
+        "median_component_size": 184.0,
+        "p90_component_size": 236.0,
+        "mixed_legit_and_fraud_components": 12,
+        "pure_legit_components": 12,
+        "pure_fraud_components": 6
+      },
+      "isolation_result": {
+        "status": "PASS",
+        "viable": true,
+        "block_reasons": [],
+        "component_split_violations": 0,
+        "overlap_matrix": {
+          "columns": {
+            "sender_account_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "receiver_account_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "device_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "ip_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "_namespace_account_cross_role": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0
+            }
+          },
+          "max_cross_partition_overlap": 0
+        },
+        "all_entity_cols_overlap": {
+          "sender_account_token": 0,
+          "receiver_account_token": 0,
+          "device_token": 0,
+          "ip_token": 0,
+          "merchant_token": 0
+        },
+        "class_distribution": {
+          "train": {
+            "total": 2977,
+            "pos": 535,
+            "neg": 2442,
+            "pos_pct": 17.97
+          },
+          "val": {
+            "total": 1010,
+            "pos": 137,
+            "neg": 873,
+            "pos_pct": 13.56
+          },
+          "test": {
+            "total": 1013,
+            "pos": 128,
+            "neg": 885,
+            "pos_pct": 12.64
+          }
+        }
+      },
+      "entity_reuse": {
+        "sender_account_token": {
+          "non_null": 5000,
+          "unique": 618,
+          "mean_reuse": 8.09,
+          "median_reuse": 8.0,
+          "p95_reuse": 15.0,
+          "max_reuse": 22
+        },
+        "receiver_account_token": {
+          "non_null": 5000,
+          "unique": 519,
+          "mean_reuse": 9.63,
+          "median_reuse": 8.0,
+          "p95_reuse": 24.0,
+          "max_reuse": 34
+        },
+        "device_token": {
+          "non_null": 5000,
+          "unique": 251,
+          "mean_reuse": 19.92,
+          "median_reuse": 20.0,
+          "p95_reuse": 29.0,
+          "max_reuse": 40
+        },
+        "ip_token": {
+          "non_null": 5000,
+          "unique": 180,
+          "mean_reuse": 27.78,
+          "median_reuse": 28.0,
+          "p95_reuse": 41.0,
+          "max_reuse": 54
+        },
+        "merchant_token": {
+          "non_null": 1265,
+          "unique": 96,
+          "mean_reuse": 13.18,
+          "median_reuse": 13.0,
+          "p95_reuse": 19.25,
+          "max_reuse": 23
+        }
+      },
+      "fraud_pattern_distribution": {
+        "legitimate": 4200,
+        "money_mule_fan_in_out": 340,
+        "velocity_burst": 270,
+        "circular_layering": 111,
+        "shared_device_ring": 50,
+        "dormant_reactivation": 29
+      },
+      "feature_distributions_and_overlap": {
+        "amount": {
+          "univariate_roc_auc": 0.8166,
+          "p10_p90_iou": 0.521,
+          "legit": {
+            "mean": 22330.34,
+            "std": 46763.31,
+            "p10": 767.01,
+            "median": 4900.23,
+            "p90": 61030.88
+          },
+          "fraud": {
+            "mean": 50877.21,
+            "std": 36375.03,
+            "p10": 6816.21,
+            "median": 46368.07,
+            "p90": 104828.47
+          }
+        },
+        "beneficiary_age": {
+          "univariate_roc_auc": 0.8418,
+          "p10_p90_iou": 0.2496,
+          "legit": {
+            "mean": 267.9,
+            "std": 223.46,
+            "p10": 4.0,
+            "median": 242.0,
+            "p90": 610.0
+          },
+          "fraud": {
+            "mean": 36.31,
+            "std": 60.46,
+            "p10": 1.0,
+            "median": 4.0,
+            "p90": 156.0
+          }
+        },
+        "sender_tx_degree": {
+          "univariate_roc_auc": 0.7507,
+          "p10_p90_iou": 0.5714,
+          "legit": {
+            "mean": 11.16,
+            "std": 3.53,
+            "p10": 7.0,
+            "median": 11.0,
+            "p90": 16.0
+          },
+          "fraud": {
+            "mean": 7.31,
+            "std": 4.97,
+            "p10": 2.0,
+            "median": 6.0,
+            "p90": 15.0
+          }
+        },
+        "receiver_tx_degree": {
+          "univariate_roc_auc": 0.5747,
+          "p10_p90_iou": 0.6667,
+          "legit": {
+            "mean": 13.55,
+            "std": 8.24,
+            "p10": 6.0,
+            "median": 10.0,
+            "p90": 29.0
+          },
+          "fraud": {
+            "mean": 14.14,
+            "std": 6.68,
+            "p10": 5.0,
+            "median": 14.0,
+            "p90": 22.0
+          }
+        }
+      },
+      "max_univariate_roc_auc": 0.8418,
+      "domain_overlap_checks": {
+        "legit_high_value_tx_ge_50k": 482,
+        "legit_high_value_pct": 11.48,
+        "fraud_low_value_tx_le_12k": 142,
+        "fraud_low_value_pct": 17.75,
+        "legit_young_beneficiary_le_7d": 756,
+        "fraud_aged_beneficiary_ge_30d": 227,
+        "legit_sender_deg_p90": 16.0,
+        "fraud_sender_deg_p10": 2.0
+      },
+      "feature_provenance": {
+        "transaction_id": {
+          "availability": "pre_decision",
+          "source": "payment_gateway",
+          "risk": "identifier_excluded_from_ml"
+        },
+        "timestamp": {
+          "availability": "pre_decision",
+          "source": "payment_gateway",
+          "risk": "temporal_index"
+        },
+        "sender_account_token": {
+          "availability": "pre_decision",
+          "source": "core_banking",
+          "risk": "entity_id_graph_only"
+        },
+        "receiver_account_token": {
+          "availability": "pre_decision",
+          "source": "core_banking",
+          "risk": "entity_id_graph_only"
+        },
+        "amount": {
+          "availability": "pre_decision",
+          "source": "payment_payload",
+          "risk": "clean_overlapping"
+        },
+        "currency": {
+          "availability": "pre_decision",
+          "source": "payment_payload",
+          "risk": "constant_INR"
+        },
+        "transaction_type": {
+          "availability": "pre_decision",
+          "source": "payment_rails",
+          "risk": "clean"
+        },
+        "payment_channel": {
+          "availability": "pre_decision",
+          "source": "channel_gateway",
+          "risk": "clean"
+        },
+        "merchant_token": {
+          "availability": "pre_decision",
+          "source": "merchant_registry",
+          "risk": "entity_id_graph_only"
+        },
+        "device_token": {
+          "availability": "pre_decision",
+          "source": "device_telemetry",
+          "risk": "entity_id_graph_only"
+        },
+        "ip_token": {
+          "availability": "pre_decision",
+          "source": "network_gateway",
+          "risk": "entity_id_graph_only"
+        },
+        "beneficiary_age": {
+          "availability": "pre_decision",
+          "source": "account_registry",
+          "risk": "clean_overlapping"
+        },
+        "transaction_status": {
+          "availability": "post_settlement",
+          "source": "settlement_engine",
+          "risk": "constant_COMPLETED_in_sim"
+        },
+        "is_fraud_label": {
+          "availability": "post_investigation_target",
+          "source": "target_label",
+          "risk": "ground_truth_label_only"
+        },
+        "fraud_pattern": {
+          "availability": "simulation_metadata",
+          "source": "generator_scenario",
+          "risk": "excluded_metadata_only"
+        }
+      }
+    },
+    "insurance": {
+      "total_records": 2600,
+      "positive_count": 468,
+      "negative_count": 2132,
+      "positive_pct": 18.0,
+      "forbidden_fields_present": [],
+      "before_topology": {
+        "total": 2600,
+        "num_components": 4,
+        "isolated_size1": 0,
+        "largest": 2132,
+        "mixed_legit_and_fraud_components": 0,
+        "top_components": [
+          {
+            "cid": 0,
+            "size": 2132,
+            "legit": 2132,
+            "fraud": 0
+          },
+          {
+            "cid": 1,
+            "size": 267,
+            "legit": 0,
+            "fraud": 267
+          },
+          {
+            "cid": 2,
+            "size": 113,
+            "legit": 0,
+            "fraud": 113
+          },
+          {
+            "cid": 3,
+            "size": 88,
+            "legit": 0,
+            "fraud": 88
+          }
+        ],
+        "dimension_ablation_largest": {
+          "without_claimant_token": {
+            "num_comps": 4,
+            "largest": 2132
+          },
+          "without_provider_token": {
+            "num_comps": 4,
+            "largest": 2132
+          },
+          "without_agent_token": {
+            "num_comps": 4,
+            "largest": 2132
+          },
+          "without_payment_account_token": {
+            "num_comps": 4,
+            "largest": 2132
+          }
+        },
+        "entity_counts": {
+          "claimant": 1051,
+          "provider": 124,
+          "agent": 93,
+          "payment": 797
+        }
+      },
+      "after_topology": {
+        "total_records": 2600,
+        "num_components": 25,
+        "isolated_size1": 0,
+        "largest_component_size": 152,
+        "largest_component_pct": 5.85,
+        "top_10_component_sizes": [
+          152,
+          142,
+          141,
+          136,
+          134,
+          133,
+          130,
+          130,
+          129,
+          127
+        ],
+        "median_component_size": 119.0,
+        "p90_component_size": 139.0,
+        "mixed_legit_and_fraud_components": 10,
+        "pure_legit_components": 10,
+        "pure_fraud_components": 5
+      },
+      "isolation_result": {
+        "status": "PASS",
+        "viable": true,
+        "block_reasons": [],
+        "component_split_violations": 0,
+        "overlap_matrix": {
+          "columns": {
+            "claimant_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "provider_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "agent_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "payment_account_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            }
+          },
+          "max_cross_partition_overlap": 0
+        },
+        "all_entity_cols_overlap": {
+          "claimant_token": 0,
+          "policy_token": 0,
+          "provider_token": 0,
+          "agent_token": 0,
+          "payment_account_token": 0,
+          "supporting_document_hashes": 0
+        },
+        "class_distribution": {
+          "train": {
+            "total": 1549,
+            "pos": 287,
+            "neg": 1262,
+            "pos_pct": 18.53
+          },
+          "val": {
+            "total": 525,
+            "pos": 97,
+            "neg": 428,
+            "pos_pct": 18.48
+          },
+          "test": {
+            "total": 526,
+            "pos": 84,
+            "neg": 442,
+            "pos_pct": 15.97
+          }
+        }
+      },
+      "entity_reuse": {
+        "claimant_token": {
+          "non_null": 2600,
+          "unique": 762,
+          "mean_reuse": 3.41,
+          "median_reuse": 3.0,
+          "p95_reuse": 6.949999999999932,
+          "max_reuse": 9
+        },
+        "policy_token": {
+          "non_null": 2600,
+          "unique": 904,
+          "mean_reuse": 2.88,
+          "median_reuse": 3.0,
+          "p95_reuse": 6.0,
+          "max_reuse": 9
+        },
+        "provider_token": {
+          "non_null": 2600,
+          "unique": 110,
+          "mean_reuse": 23.64,
+          "median_reuse": 25.0,
+          "p95_reuse": 35.0,
+          "max_reuse": 41
+        },
+        "agent_token": {
+          "non_null": 2600,
+          "unique": 90,
+          "mean_reuse": 28.89,
+          "median_reuse": 33.5,
+          "p95_reuse": 44.55,
+          "max_reuse": 48
+        },
+        "payment_account_token": {
+          "non_null": 2600,
+          "unique": 647,
+          "mean_reuse": 4.02,
+          "median_reuse": 3.0,
+          "p95_reuse": 8.699999999999932,
+          "max_reuse": 27
+        },
+        "supporting_document_hashes": {
+          "non_null": 2600,
+          "unique": 2519,
+          "mean_reuse": 1.03,
+          "median_reuse": 1.0,
+          "p95_reuse": 1.0,
+          "max_reuse": 7
+        }
+      },
+      "fraud_pattern_distribution": {
+        "legitimate": 2132,
+        "duplicate_doc_hash": 125,
+        "provider_agent_collusion": 122,
+        "shared_payment_cluster": 120,
+        "suspiciously_early_claim": 101
+      },
+      "feature_distributions_and_overlap": {
+        "claim_amount": {
+          "univariate_roc_auc": 0.6705,
+          "p10_p90_iou": 0.8795,
+          "legit": {
+            "mean": 146929.54,
+            "std": 166048.51,
+            "p10": 35490.93,
+            "median": 85641.71,
+            "p90": 344650.19
+          },
+          "fraud": {
+            "mean": 182032.13,
+            "std": 130823.11,
+            "p10": 68635.37,
+            "median": 141389.42,
+            "p90": 340545.59
+          }
+        },
+        "policy_to_incident_days": {
+          "univariate_roc_auc": 0.6863,
+          "p10_p90_iou": 0.5996,
+          "legit": {
+            "mean": 433.27,
+            "std": 267.66,
+            "p10": 61.1,
+            "median": 431.5,
+            "p90": 803.0
+          },
+          "fraud": {
+            "mean": 263.18,
+            "std": 200.18,
+            "p10": 6.0,
+            "median": 258.0,
+            "p90": 539.0
+          }
+        },
+        "incident_to_submit_days": {
+          "univariate_roc_auc": 0.6829,
+          "p10_p90_iou": 0.5727,
+          "legit": {
+            "mean": 6.97,
+            "std": 3.83,
+            "p10": 2.0,
+            "median": 7.0,
+            "p90": 12.0
+          },
+          "fraud": {
+            "mean": 4.53,
+            "std": 2.72,
+            "p10": 1.0,
+            "median": 4.0,
+            "p90": 8.3
+          }
+        }
+      },
+      "max_univariate_roc_auc": 0.6863,
+      "domain_overlap_checks": {
+        "legit_high_claim_ge_300k": 258,
+        "fraud_modest_claim_le_150k": 244,
+        "legit_early_claim_le_30d": 155,
+        "fraud_seasoned_policy_claim_ge_90d": 337
+      },
+      "feature_provenance": {
+        "claim_id": {
+          "availability": "pre_decision",
+          "source": "claims_intake",
+          "risk": "identifier_excluded_from_ml"
+        },
+        "policy_token": {
+          "availability": "pre_decision",
+          "source": "policy_admin",
+          "risk": "entity_id_graph_only"
+        },
+        "claimant_token": {
+          "availability": "pre_decision",
+          "source": "policy_admin",
+          "risk": "entity_id_graph_only"
+        },
+        "provider_token": {
+          "availability": "pre_decision",
+          "source": "provider_registry",
+          "risk": "entity_id_graph_only"
+        },
+        "agent_token": {
+          "availability": "pre_decision",
+          "source": "broker_registry",
+          "risk": "entity_id_graph_only"
+        },
+        "claim_type": {
+          "availability": "pre_decision",
+          "source": "claims_intake",
+          "risk": "clean"
+        },
+        "claim_amount": {
+          "availability": "pre_decision",
+          "source": "claims_intake",
+          "risk": "clean_overlapping"
+        },
+        "policy_start_date": {
+          "availability": "pre_decision",
+          "source": "policy_admin",
+          "risk": "clean"
+        },
+        "incident_date": {
+          "availability": "pre_decision",
+          "source": "claims_intake",
+          "risk": "clean"
+        },
+        "submission_date": {
+          "availability": "pre_decision",
+          "source": "claims_intake",
+          "risk": "temporal_index"
+        },
+        "payment_account_token": {
+          "availability": "pre_decision",
+          "source": "payout_mandate",
+          "risk": "entity_id_graph_only"
+        },
+        "supporting_document_hashes": {
+          "availability": "pre_decision",
+          "source": "document_intake",
+          "risk": "entity_id_duplicate_signal"
+        },
+        "claim_status": {
+          "availability": "intake_status",
+          "source": "claims_workflow",
+          "risk": "constant_SUBMITTED_pre_decision"
+        },
+        "is_fraud_label": {
+          "availability": "post_investigation_target",
+          "source": "target_label",
+          "risk": "ground_truth_label_only"
+        },
+        "fraud_pattern": {
+          "availability": "simulation_metadata",
+          "source": "generator_scenario",
+          "risk": "excluded_metadata_only"
+        }
+      }
+    },
+    "lending": {
+      "total_records": 2600,
+      "positive_count": 416,
+      "negative_count": 2184,
+      "positive_pct": 16.0,
+      "forbidden_fields_present": [],
+      "before_topology": {
+        "total": 2600,
+        "num_components": 158,
+        "isolated_size1": 122,
+        "largest": 1991,
+        "mixed_legit_and_fraud_components": 0,
+        "top_components": [
+          {
+            "cid": 0,
+            "size": 1991,
+            "legit": 1991,
+            "fraud": 0
+          },
+          {
+            "cid": 3,
+            "size": 235,
+            "legit": 0,
+            "fraud": 235
+          },
+          {
+            "cid": 131,
+            "size": 92,
+            "legit": 0,
+            "fraud": 92
+          },
+          {
+            "cid": 98,
+            "size": 89,
+            "legit": 0,
+            "fraud": 89
+          },
+          {
+            "cid": 9,
+            "size": 3,
+            "legit": 3,
+            "fraud": 0
+          },
+          {
+            "cid": 28,
+            "size": 3,
+            "legit": 3,
+            "fraud": 0
+          },
+          {
+            "cid": 30,
+            "size": 3,
+            "legit": 3,
+            "fraud": 0
+          },
+          {
+            "cid": 66,
+            "size": 3,
+            "legit": 3,
+            "fraud": 0
+          },
+          {
+            "cid": 77,
+            "size": 3,
+            "legit": 3,
+            "fraud": 0
+          },
+          {
+            "cid": 79,
+            "size": 3,
+            "legit": 3,
+            "fraud": 0
+          }
+        ],
+        "dimension_ablation_largest": {
+          "without_applicant_token": {
+            "num_comps": 158,
+            "largest": 1991
+          },
+          "without_device_token": {
+            "num_comps": 243,
+            "largest": 1896
+          },
+          "without_bank_account_token": {
+            "num_comps": 170,
+            "largest": 1974
+          },
+          "without_introducer_token": {
+            "num_comps": 872,
+            "largest": 235
+          }
+        },
+        "entity_counts": {
+          "applicant": 1488,
+          "device": 1032,
+          "bank": 1187,
+          "introducer": 82
+        }
+      },
+      "after_topology": {
+        "total_records": 2600,
+        "num_components": 92,
+        "isolated_size1": 46,
+        "largest_component_size": 145,
+        "largest_component_pct": 5.58,
+        "top_10_component_sizes": [
+          145,
+          145,
+          143,
+          143,
+          136,
+          128,
+          127,
+          126,
+          125,
+          124
+        ],
+        "median_component_size": 1.5,
+        "p90_component_size": 123.9,
+        "mixed_legit_and_fraud_components": 10,
+        "pure_legit_components": 77,
+        "pure_fraud_components": 5
+      },
+      "isolation_result": {
+        "status": "PASS",
+        "viable": true,
+        "block_reasons": [],
+        "component_split_violations": 0,
+        "overlap_matrix": {
+          "columns": {
+            "applicant_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "device_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "bank_account_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "introducer_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            }
+          },
+          "max_cross_partition_overlap": 0
+        },
+        "all_entity_cols_overlap": {
+          "applicant_token": 0,
+          "device_token": 0,
+          "bank_account_token": 0,
+          "introducer_token": 0,
+          "document_hashes": 0
+        },
+        "class_distribution": {
+          "train": {
+            "total": 1560,
+            "pos": 247,
+            "neg": 1313,
+            "pos_pct": 15.83
+          },
+          "val": {
+            "total": 520,
+            "pos": 91,
+            "neg": 429,
+            "pos_pct": 17.5
+          },
+          "test": {
+            "total": 520,
+            "pos": 78,
+            "neg": 442,
+            "pos_pct": 15.0
+          }
+        }
+      },
+      "entity_reuse": {
+        "applicant_token": {
+          "non_null": 2600,
+          "unique": 1166,
+          "mean_reuse": 2.23,
+          "median_reuse": 2.0,
+          "p95_reuse": 5.0,
+          "max_reuse": 10
+        },
+        "device_token": {
+          "non_null": 2600,
+          "unique": 864,
+          "mean_reuse": 3.01,
+          "median_reuse": 2.0,
+          "p95_reuse": 9.0,
+          "max_reuse": 18
+        },
+        "bank_account_token": {
+          "non_null": 2600,
+          "unique": 954,
+          "mean_reuse": 2.73,
+          "median_reuse": 2.0,
+          "p95_reuse": 7.0,
+          "max_reuse": 14
+        },
+        "introducer_token": {
+          "non_null": 1731,
+          "unique": 90,
+          "mean_reuse": 19.23,
+          "median_reuse": 19.0,
+          "p95_reuse": 32.55,
+          "max_reuse": 40
+        },
+        "document_hashes": {
+          "non_null": 2600,
+          "unique": 2554,
+          "mean_reuse": 1.02,
+          "median_reuse": 1.0,
+          "p95_reuse": 1.0,
+          "max_reuse": 6
+        }
+      },
+      "fraud_pattern_distribution": {
+        "normal": 2184,
+        "repeated_application": 176,
+        "introducer_ring": 81,
+        "identity_account_mismatch": 80,
+        "doc_reuse": 79
+      },
+      "feature_distributions_and_overlap": {
+        "requested_amount": {
+          "univariate_roc_auc": 0.697,
+          "p10_p90_iou": 0.4721,
+          "legit": {
+            "mean": 303744.64,
+            "std": 339935.52,
+            "p10": 53294.82,
+            "median": 181182.49,
+            "p90": 728962.76
+          },
+          "fraud": {
+            "mean": 577149.36,
+            "std": 488875.96,
+            "p10": 109444.15,
+            "median": 390866.48,
+            "p90": 1365560.1
+          }
+        },
+        "introducer_degree": {
+          "univariate_roc_auc": 0.8192,
+          "p10_p90_iou": 0.5417,
+          "legit": {
+            "mean": 24.03,
+            "std": 5.56,
+            "p10": 17.0,
+            "median": 24.0,
+            "p90": 33.0
+          },
+          "fraud": {
+            "mean": 15.92,
+            "std": 7.96,
+            "p10": 9.0,
+            "median": 13.0,
+            "p90": 30.0
+          }
+        },
+        "device_degree": {
+          "univariate_roc_auc": 0.5066,
+          "p10_p90_iou": 0.8,
+          "legit": {
+            "mean": 5.33,
+            "std": 3.82,
+            "p10": 1.0,
+            "median": 4.0,
+            "p90": 11.0
+          },
+          "fraud": {
+            "mean": 5.09,
+            "std": 3.17,
+            "p10": 2.0,
+            "median": 4.0,
+            "p90": 10.0
+          }
+        }
+      },
+      "max_univariate_roc_auc": 0.8192,
+      "domain_overlap_checks": {
+        "legit_high_loan_ge_800k": 163,
+        "fraud_modest_loan_le_350k": 191,
+        "legit_shared_device_ge2": 1920,
+        "fraud_single_or_low_device_le2": 90
+      },
+      "feature_provenance": {
+        "application_id": {
+          "availability": "pre_decision",
+          "source": "los_intake",
+          "risk": "identifier_excluded_from_ml"
+        },
+        "applicant_token": {
+          "availability": "pre_decision",
+          "source": "los_intake",
+          "risk": "entity_id_graph_only"
+        },
+        "loan_type": {
+          "availability": "pre_decision",
+          "source": "los_intake",
+          "risk": "clean"
+        },
+        "requested_amount": {
+          "availability": "pre_decision",
+          "source": "los_intake",
+          "risk": "clean_overlapping"
+        },
+        "income_band": {
+          "availability": "pre_decision",
+          "source": "applicant_declaration",
+          "risk": "clean"
+        },
+        "application_timestamp": {
+          "availability": "pre_decision",
+          "source": "los_intake",
+          "risk": "temporal_index"
+        },
+        "device_token": {
+          "availability": "pre_decision",
+          "source": "device_telemetry",
+          "risk": "entity_id_graph_only"
+        },
+        "bank_account_token": {
+          "availability": "pre_decision",
+          "source": "penny_drop_intake",
+          "risk": "entity_id_graph_only"
+        },
+        "introducer_token": {
+          "availability": "pre_decision",
+          "source": "partner_portal",
+          "risk": "entity_id_graph_only"
+        },
+        "document_hashes": {
+          "availability": "pre_decision",
+          "source": "document_intake",
+          "risk": "entity_id_duplicate_signal"
+        },
+        "is_anomaly_label": {
+          "availability": "post_investigation_target",
+          "source": "target_label",
+          "risk": "ground_truth_label_only"
+        },
+        "fraud_pattern": {
+          "availability": "simulation_metadata",
+          "source": "generator_scenario",
+          "risk": "excluded_metadata_only"
+        }
+      }
+    },
+    "hard_overlapping_banking": {
+      "total_records": 4000,
+      "positive_count": 640,
+      "negative_count": 3360,
+      "positive_pct": 16.0,
+      "forbidden_fields_present": [],
+      "before_topology": {
+        "total": 4000,
+        "num_components": 1,
+        "isolated_size1": 0,
+        "largest": 4000,
+        "mixed_legit_and_fraud_components": 1,
+        "top_components": [
+          {
+            "cid": 0,
+            "size": 4000,
+            "legit": 3360,
+            "fraud": 640
+          }
+        ],
+        "dimension_ablation_largest": {
+          "without_sender_account_token": {
+            "num_comps": 1,
+            "largest": 4000
+          },
+          "without_receiver_account_token": {
+            "num_comps": 1,
+            "largest": 4000
+          },
+          "without_device_token": {
+            "num_comps": 1,
+            "largest": 4000
+          },
+          "without_ip_token": {
+            "num_comps": 1,
+            "largest": 4000
+          }
+        },
+        "entity_counts": {
+          "account": 670,
+          "device": 408,
+          "ip": 250
+        }
+      },
+      "after_topology": {
+        "total_records": 4000,
+        "num_components": 25,
+        "isolated_size1": 0,
+        "largest_component_size": 230,
+        "largest_component_pct": 5.75,
+        "top_10_component_sizes": [
+          230,
+          224,
+          221,
+          215,
+          209,
+          209,
+          206,
+          196,
+          193,
+          193
+        ],
+        "median_component_size": 182.0,
+        "p90_component_size": 218.60000000000002,
+        "mixed_legit_and_fraud_components": 10,
+        "pure_legit_components": 10,
+        "pure_fraud_components": 5
+      },
+      "isolation_result": {
+        "status": "PASS",
+        "viable": true,
+        "block_reasons": [],
+        "component_split_violations": 0,
+        "overlap_matrix": {
+          "columns": {
+            "sender_account_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "receiver_account_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "device_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "ip_token": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0,
+              "train_or_val_vs_test_fraud": 0
+            },
+            "_namespace_account_cross_role": {
+              "train_val_all": 0,
+              "train_test_all": 0,
+              "val_test_all": 0,
+              "train_or_val_vs_test_all": 0
+            }
+          },
+          "max_cross_partition_overlap": 0
+        },
+        "all_entity_cols_overlap": {
+          "sender_account_token": 0,
+          "receiver_account_token": 0,
+          "device_token": 0,
+          "ip_token": 0
+        },
+        "class_distribution": {
+          "train": {
+            "total": 2375,
+            "pos": 379,
+            "neg": 1996,
+            "pos_pct": 15.96
+          },
+          "val": {
+            "total": 813,
+            "pos": 139,
+            "neg": 674,
+            "pos_pct": 17.1
+          },
+          "test": {
+            "total": 812,
+            "pos": 122,
+            "neg": 690,
+            "pos_pct": 15.02
+          }
+        }
+      },
+      "entity_reuse": {
+        "sender_account_token": {
+          "non_null": 4000,
+          "unique": 790,
+          "mean_reuse": 5.06,
+          "median_reuse": 5.0,
+          "p95_reuse": 10.0,
+          "max_reuse": 15
+        },
+        "receiver_account_token": {
+          "non_null": 4000,
+          "unique": 636,
+          "mean_reuse": 6.29,
+          "median_reuse": 5.0,
+          "p95_reuse": 18.0,
+          "max_reuse": 29
+        },
+        "device_token": {
+          "non_null": 4000,
+          "unique": 595,
+          "mean_reuse": 6.72,
+          "median_reuse": 6.0,
+          "p95_reuse": 15.299999999999955,
+          "max_reuse": 34
+        },
+        "ip_token": {
+          "non_null": 4000,
+          "unique": 320,
+          "mean_reuse": 12.5,
+          "median_reuse": 12.0,
+          "p95_reuse": 19.0,
+          "max_reuse": 28
+        }
+      },
+      "fraud_pattern_distribution": {
+        "legitimate_overlap": 3360,
+        "stealth_overlap_fraud": 640
+      },
+      "feature_distributions_and_overlap": {
+        "amount": {
+          "univariate_roc_auc": 0.5105,
+          "p10_p90_iou": 0.3592,
+          "legit": {
+            "mean": 31949.09,
+            "std": 48391.31,
+            "p10": 2196.68,
+            "median": 11333.76,
+            "p90": 105725.72
+          },
+          "fraud": {
+            "mean": 17721.28,
+            "std": 19417.48,
+            "p10": 3325.16,
+            "median": 11391.27,
+            "p90": 40511.61
+          }
+        },
+        "beneficiary_age": {
+          "univariate_roc_auc": 0.7698,
+          "p10_p90_iou": 0.2708,
+          "legit": {
+            "mean": 135.38,
+            "std": 129.74,
+            "p10": 4.0,
+            "median": 103.0,
+            "p90": 336.0
+          },
+          "fraud": {
+            "mean": 28.14,
+            "std": 36.06,
+            "p10": 0.0,
+            "median": 5.0,
+            "p90": 95.0
+          }
+        },
+        "sender_tx_degree": {
+          "univariate_roc_auc": 0.7416,
+          "p10_p90_iou": 0.375,
+          "legit": {
+            "mean": 6.57,
+            "std": 2.37,
+            "p10": 4.0,
+            "median": 6.0,
+            "p90": 10.0
+          },
+          "fraud": {
+            "mean": 4.58,
+            "std": 2.55,
+            "p10": 2.0,
+            "median": 4.0,
+            "p90": 7.0
+          }
+        },
+        "receiver_tx_degree": {
+          "univariate_roc_auc": 0.76,
+          "p10_p90_iou": 0.6842,
+          "legit": {
+            "mean": 9.41,
+            "std": 6.54,
+            "p10": 3.0,
+            "median": 7.0,
+            "p90": 20.0
+          },
+          "fraud": {
+            "mean": 15.24,
+            "std": 5.63,
+            "p10": 7.0,
+            "median": 15.0,
+            "p90": 22.0
+          }
+        }
+      },
+      "max_univariate_roc_auc": 0.7698,
+      "domain_overlap_checks": {
+        "legit_high_value_tx_ge_50k": 621,
+        "legit_high_value_pct": 18.48,
+        "fraud_low_value_tx_le_12k": 335,
+        "fraud_low_value_pct": 52.34,
+        "legit_young_beneficiary_le_7d": 627,
+        "fraud_aged_beneficiary_ge_30d": 215,
+        "legit_sender_deg_p90": 10.0,
+        "fraud_sender_deg_p10": 2.0
+      },
+      "feature_provenance": {
+        "transaction_id": {
+          "availability": "pre_decision",
+          "source": "payment_gateway",
+          "risk": "identifier_excluded_from_ml"
+        },
+        "timestamp": {
+          "availability": "pre_decision",
+          "source": "payment_gateway",
+          "risk": "temporal_index"
+        },
+        "sender_account_token": {
+          "availability": "pre_decision",
+          "source": "core_banking",
+          "risk": "entity_id_graph_only"
+        },
+        "receiver_account_token": {
+          "availability": "pre_decision",
+          "source": "core_banking",
+          "risk": "entity_id_graph_only"
+        },
+        "amount": {
+          "availability": "pre_decision",
+          "source": "payment_payload",
+          "risk": "clean_overlapping"
+        },
+        "currency": {
+          "availability": "pre_decision",
+          "source": "payment_payload",
+          "risk": "constant_INR"
+        },
+        "transaction_type": {
+          "availability": "pre_decision",
+          "source": "payment_rails",
+          "risk": "clean"
+        },
+        "payment_channel": {
+          "availability": "pre_decision",
+          "source": "channel_gateway",
+          "risk": "clean"
+        },
+        "merchant_token": {
+          "availability": "pre_decision",
+          "source": "merchant_registry",
+          "risk": "entity_id_graph_only"
+        },
+        "device_token": {
+          "availability": "pre_decision",
+          "source": "device_telemetry",
+          "risk": "entity_id_graph_only"
+        },
+        "ip_token": {
+          "availability": "pre_decision",
+          "source": "network_gateway",
+          "risk": "entity_id_graph_only"
+        },
+        "beneficiary_age": {
+          "availability": "pre_decision",
+          "source": "account_registry",
+          "risk": "clean_overlapping"
+        },
+        "transaction_status": {
+          "availability": "post_settlement",
+          "source": "settlement_engine",
+          "risk": "constant_COMPLETED_in_sim"
+        },
+        "is_fraud_label": {
+          "availability": "post_investigation_target",
+          "source": "target_label",
+          "risk": "ground_truth_label_only"
+        },
+        "fraud_pattern": {
+          "availability": "simulation_metadata",
+          "source": "generator_scenario",
+          "risk": "excluded_metadata_only"
+        }
+      }
+    }
+  },
+  "chronological_60_20_20_audit": {
+    "banking_fraud_overlap": {
+      "sender_account_token": 0,
+      "receiver_account_token": 0,
+      "device_token": 0,
+      "ip_token": 0
+    },
+    "insurance_fraud_overlap": {
+      "claimant_token": 0,
+      "provider_token": 0,
+      "agent_token": 0,
+      "payment_account_token": 0
+    },
+    "lending_anomaly_overlap": {
+      "applicant_token": 0,
+      "device_token": 0,
+      "bank_account_token": 0,
+      "introducer_token": 0
+    }
+  }
+}

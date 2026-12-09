@@ -9,7 +9,7 @@ from ml.training.trainer import train_all_models
 
 def main() -> None:
     init_db()
-    results = train_all_models(version="v1.0.0", seed=42)
+    results = train_all_models(version="v2.0.0", seed=42, use_frozen_splits=True)
     db = SessionLocal()
     try:
         registered = register_trained_models(db, results)
