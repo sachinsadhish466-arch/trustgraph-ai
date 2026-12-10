@@ -112,8 +112,10 @@ def test_sync_registry_from_summary_populates_models(client):
 
     db = SessionLocal()
     try:
-        if db.query(ModelRegistryRecord).count() == 0:
-            sync_registry_from_summary(db)
+        db.query(ModelRegistryRecord).delete()
+        db.commit()
+        created = sync_registry_from_summary(db)
+        assert len(created) >= 5
         assert db.query(ModelRegistryRecord).count() >= 5
     finally:
         db.close()

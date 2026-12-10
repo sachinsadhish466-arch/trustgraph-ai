@@ -142,7 +142,7 @@ def sync_registry_from_summary(db: Session, artifact_dir: str | Path | None = No
     if db.query(ModelRegistryRecord).count() > 0:
         return []
 
-    base_dir = Path(artifact_dir) if artifact_dir is not None else Path(get_settings().model_artifact_dir)
+    base_dir = Path(artifact_dir) if artifact_dir is not None else Path(get_settings().ml_artifacts_dir)
     for filename in ("evaluation_summary_v2.0.0.json", "evaluation_summary.json"):
         summary_path = base_dir / filename
         if not summary_path.exists():
