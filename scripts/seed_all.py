@@ -10,6 +10,7 @@ from backend.services.scoring_service import (
 )
 from database.seed.seeder import seed_synthetic_datasets, seed_tenants_and_users
 from graph.store import get_graph_store
+from ml.training.registry import sync_registry_from_summary
 
 
 def main() -> None:
@@ -18,6 +19,7 @@ def main() -> None:
     try:
         tenant_id = seed_tenants_and_users(db)
         inserted = seed_synthetic_datasets(db, tenant_id=tenant_id)
+        sync_registry_from_summary(db)
         get_graph_store().sync_from_db(db, tenant_id)
 
         # Score a representative sample of seeded events if no assessments exist yet so cases & dashboards are populated

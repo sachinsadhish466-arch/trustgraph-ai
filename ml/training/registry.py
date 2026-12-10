@@ -1,11 +1,14 @@
 """Model registry persistence, approval gating, and rollback service."""
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.core.config import get_settings
 from backend.domain.models import ModelRegistryRecord
 from backend.repositories.platform import record_audit_log
 from ml.inference.predictor import get_bundle_cache
@@ -132,6 +135,39 @@ def promote_or_rollback_model(
         },
     )
     return model
+
+
+def sync_registry_from_summary(db: Session, artifact_dir: str | Path | None = None) -> list[ModelRegistryRecord]:
+    """Populate model_registry from persisted evaluation summary artifacts when DB registry is empty."""
+    if db.query(ModelRegistryRecord).count() > 0:
+        return []
+
+    base_dir = Path(artifact_dir) if artifact_dir is not None else Path(get_settings().model_artifact_dir)
+    for filename in ("evaluation_summary_v2.0.0.json", "evaluation_summary.json"):
+        summary_path = base_dir / filename
+        if not summary_path.exists():
+            continue
+        raw = json.loads(summary_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict) or not raw:
+            continue
+        normalized: dict[str, Any] = {}
+        for task_name, info in raw.items():
+            if not isinstance(info, dict) or "comparisons" not in info:
+                continue
+            item = dict(info)
+            version = str(item.get("version") or "v2.0.0")
+            candidate = base_dir / f"{task_name}_{version}.joblib"
+            raw_art = str(item.get("artifact_path") or "").replace("\\", "/")
+            if candidate.exists():
+                item["artifact_path"] = candidate.as_posix()
+            elif raw_art and Path(raw_art).exists():
+                item["artifact_path"] = Path(raw_art).as_posix()
+            else:
+                continue
+            normalized[task_name] = item
+        if normalized:
+            return register_trained_models(db, normalized)
+    return []
 
 
 def get_approved_model_artifact(db: Session, task_name: str) -> str | None:

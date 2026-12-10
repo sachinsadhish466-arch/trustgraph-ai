@@ -19,6 +19,7 @@ from backend.domain.models import BankTransactionRecord
 from backend.security.rate_limit import get_rate_limiter, rate_limit_key_from_request
 from database.seed.seeder import seed_synthetic_datasets, seed_tenants_and_users
 from graph.store import get_graph_store
+from ml.training.registry import sync_registry_from_summary
 
 logger = get_logger(__name__)
 
@@ -34,9 +35,10 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         tenant_id = seed_tenants_and_users(db)
-        # Seed initial synthetic datasets on fresh database so platform is immediately usable
+        # Seed initial synthetic datasets and model registry on fresh database so platform is immediately usable
         if db.query(BankTransactionRecord).filter(BankTransactionRecord.tenant_id == tenant_id).count() == 0:
             seed_synthetic_datasets(db, tenant_id=tenant_id)
+        sync_registry_from_summary(db)
         get_graph_store().sync_from_db(db, tenant_id)
     finally:
         db.close()

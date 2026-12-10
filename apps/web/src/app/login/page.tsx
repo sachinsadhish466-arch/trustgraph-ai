@@ -49,6 +49,9 @@ export default function LoginPage() {
           <p className="text-xs text-slate-400 mt-1">
             Detect Earlier. Investigate Smarter. Protect Every Transaction.
           </p>
+          <p className="mt-2 rounded border border-amber-700/50 bg-amber-950/30 px-2.5 py-1 text-[11px] text-amber-200">
+            Synthetic Portfolio &amp; Engineering Demonstrator — simulated datasets only; not a live bank production system.
+          </p>
         </div>
 
         {error && (
@@ -59,9 +62,12 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Enterprise Email</label>
+            <label htmlFor="login-email" className="block text-xs font-medium text-slate-300 mb-1">Enterprise Email</label>
             <input
+              id="login-email"
+              name="email"
               type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -69,9 +75,12 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
+            <label htmlFor="login-password" className="block text-xs font-medium text-slate-300 mb-1">Password</label>
             <input
+              id="login-password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

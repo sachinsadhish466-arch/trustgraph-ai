@@ -103,3 +103,22 @@ def test_amlsim_graphsage_and_zero_shot_dormant_benchmarks():
     assert sage["precision"] >= 0.80
     assert sage["recall"] >= 0.80
     assert sage["f1_score"] >= 0.80
+
+
+def test_sync_registry_from_summary_populates_models(client):
+    from backend.core.database import SessionLocal
+    from backend.domain.models import ModelRegistryRecord
+    from ml.training.registry import sync_registry_from_summary
+
+    db = SessionLocal()
+    try:
+        if db.query(ModelRegistryRecord).count() == 0:
+            sync_registry_from_summary(db)
+        assert db.query(ModelRegistryRecord).count() >= 5
+    finally:
+        db.close()
+
+    analyst_hdrs = auth_headers(client, "analyst@trustgraph.ai", "TrustGraph@Analyst1")
+    res = client.get("/api/v1/models", headers=analyst_hdrs)
+    assert res.status_code == 200
+    assert len(res.json()["items"]) >= 5
