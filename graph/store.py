@@ -11,7 +11,8 @@ from backend.core.config import get_settings
 from backend.core.logging import get_logger
 from graph.algorithms.analytics import (
     compute_centrality_and_communities,
-    compute_node2vec_similar_entities,
+    compute_node2vec_embedding_table,
+    rank_similar_accounts_from_table,
 )
 from graph.entities.schema import EntityType, RelationType
 from graph.queries.cypher import (
@@ -60,6 +61,8 @@ class GraphIntelligenceStore:
         self._device_loan_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
         self._bank_loan_events: dict[str, dict[str, list[tuple[float, str]]]] = defaultdict(lambda: defaultdict(list))
         self._introducer_loan_events: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+        self._community_cache: dict[str, tuple[tuple[int, int, int], dict[str, Any]]] = {}
+        self._node2vec_cache: dict[str, tuple[tuple[int, int], dict[str, Any] | None]] = {}
         self._neo4j_driver = None
         self._init_neo4j()
 
@@ -103,6 +106,8 @@ class GraphIntelligenceStore:
             self._device_loan_events.pop(tenant_id, None)
             self._bank_loan_events.pop(tenant_id, None)
             self._introducer_loan_events.pop(tenant_id, None)
+            self._community_cache.pop(tenant_id, None)
+            self._node2vec_cache.pop(tenant_id, None)
 
     def _upsert_node(self, g: nx.MultiDiGraph, key: str, entity_type: EntityType, entity_id: str, **attrs: Any) -> None:
         if key not in g:
@@ -657,16 +662,31 @@ class GraphIntelligenceStore:
             }
 
     def get_communities_and_centrality(self, tenant_id: str, top_k: int = 12) -> dict[str, Any]:
-        """Compute PageRank, betweenness centrality, and Louvain/modularity communities."""
+        """Compute PageRank, betweenness centrality, and Louvain communities (cached per graph snapshot)."""
         with self._lock:
             g = self._graphs[tenant_id]
-            return compute_centrality_and_communities(g, top_k=top_k)
+            sig = (g.number_of_nodes(), g.number_of_edges(), int(top_k))
+            cached = self._community_cache.get(tenant_id)
+            if cached and cached[0] == sig:
+                return cached[1]
+            res = compute_centrality_and_communities(g, top_k=top_k)
+            self._community_cache[tenant_id] = (sig, res)
+            return res
 
     def get_similar_accounts_node2vec(self, tenant_id: str, account_id: str, top_k: int = 6) -> list[dict[str, Any]]:
-        """Retrieve structurally similar accounts using Node2Vec-style random-walk embeddings."""
+        """Retrieve structurally similar accounts using cached sparse-PPMI Node2Vec embeddings."""
         with self._lock:
             g = self._graphs[tenant_id]
-            return compute_node2vec_similar_entities(g, target_entity_id=account_id, top_k=top_k)
+            sig = (g.number_of_nodes(), g.number_of_edges())
+            cached = self._node2vec_cache.get(tenant_id)
+            if cached and cached[0] == sig:
+                table = cached[1]
+            else:
+                table = compute_node2vec_embedding_table(g)
+                self._node2vec_cache[tenant_id] = (sig, table)
+            if table is None:
+                return []
+            return rank_similar_accounts_from_table(g, table, target_entity_id=account_id, top_k=top_k)
 
     def sync_from_db(self, db, tenant_id: str) -> None:
         """Rebuild tenant graph state from persisted database records."""

@@ -10,12 +10,12 @@ export default function SuspiciousNetworksPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([apiFetch("/graph/suspicious-networks"), apiFetch("/graph/communities")])
-      .then(([netRes, commRes]) => {
-        setData(netRes);
-        setCommData(commRes);
-      })
+    apiFetch("/graph/suspicious-networks")
+      .then(setData)
       .catch((e: any) => setError(e.message || "Failed to load suspicious networks"));
+    apiFetch("/graph/communities")
+      .then(setCommData)
+      .catch(() => {});
   }, []);
 
   if (error) {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
-import { apiFetch, saveAuthSession } from "@/lib/api";
+import React, { useEffect, useState } from "react";
+import { API_BASE, apiFetch, saveAuthSession } from "@/lib/api";
 
 const DEMO_ACCOUNTS = [
   { label: "Senior Investigator", email: "investigator@trustgraph.ai", pw: "TrustGraph@Investigator1" },
@@ -19,6 +19,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState("TrustGraph@Investigator1");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const rootUrl = API_BASE.replace(/\/api\/v1\/?$/, "");
+    fetch(`${rootUrl}/health/live`).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,8 +97,11 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-lg bg-blue-600 hover:bg-blue-500 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign in to Workspace"}
+            {loading ? "Signing in (waking server if idle)..." : "Sign in to Workspace"}
           </button>
+          <p className="text-[11px] text-slate-400 text-center">
+            Hosted on Render free tier — first sign-in after 15m idle may take ~45–60s.
+          </p>
         </form>
 
         <div className="pt-4 border-t border-navy-800 space-y-2">

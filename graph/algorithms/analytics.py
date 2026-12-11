@@ -5,6 +5,7 @@ from typing import Any
 
 import networkx as nx
 import numpy as np
+from scipy import sparse
 from sklearn.decomposition import TruncatedSVD
 from sklearn.preprocessing import normalize
 
@@ -24,7 +25,7 @@ def compute_centrality_and_communities(g: nx.MultiDiGraph, top_k: int = 15) -> d
     except Exception:
         pr = {n: 1.0 / g.number_of_nodes() for n in g.nodes()}
 
-    k_sample = min(len(undirected.nodes()), 120)
+    k_sample = min(len(undirected.nodes()), 48)
     btw = nx.betweenness_centrality(undirected, k=k_sample, seed=42) if k_sample > 1 else {}
 
     top_pr = sorted(
@@ -57,7 +58,8 @@ def compute_centrality_and_communities(g: nx.MultiDiGraph, top_k: int = 15) -> d
 
     communities_out: list[dict[str, Any]] = []
     try:
-        comms = list(nx.algorithms.community.greedy_modularity_communities(undirected))
+        comms = list(nx.algorithms.community.louvain_communities(undirected, seed=42))
+        comms.sort(key=len, reverse=True)
         for idx, comm in enumerate(comms[:12]):
             if len(comm) < 3:
                 continue
@@ -86,31 +88,28 @@ def compute_centrality_and_communities(g: nx.MultiDiGraph, top_k: int = 15) -> d
     }
 
 
-def compute_node2vec_similar_entities(
+def compute_node2vec_embedding_table(
     g: nx.MultiDiGraph,
     *,
-    target_entity_id: str,
     dim: int = 16,
     walk_length: int = 8,
-    num_walks: int = 6,
-    top_k: int = 6,
+    num_walks: int = 5,
     seed: int = 42,
-) -> list[dict[str, Any]]:
-    """Compute Node2Vec-style random-walk co-occurrence embeddings via TruncatedSVD and return nearest peers."""
+) -> dict[str, Any] | None:
+    """Compute sparse-PPMI Node2Vec-style embeddings via TruncatedSVD using O(edges) memory."""
     acct_nodes = [n for n, a in g.nodes(data=True) if a.get("entity_type") == EntityType.ACCOUNT.value]
     if len(acct_nodes) < 4:
-        return []
+        return None
 
     undirected = nx.Graph(g)
     nodes = list(undirected.nodes())
+    n_nodes = len(nodes)
     node_to_idx = {n: i for i, n in enumerate(nodes)}
-    target_nodes = [n for n in acct_nodes if g.nodes[n].get("entity_id") == target_entity_id]
-    if not target_nodes:
-        return []
-    target_node = target_nodes[0]
 
     rng = np.random.default_rng(seed)
-    cooccur = np.zeros((len(nodes), len(nodes)), dtype=np.float32)
+    cooccur_counts: dict[tuple[int, int], float] = defaultdict(float)
+    row_sums = np.zeros(n_nodes, dtype=np.float64)
+    total_pairs = 0.0
 
     neighbors_cache = {n: list(undirected.neighbors(n)) for n in nodes}
     for _ in range(num_walks):
@@ -123,27 +122,70 @@ def compute_node2vec_similar_entities(
                     break
                 curr = nbs[int(rng.integers(0, len(nbs)))]
                 walk.append(curr)
-            for i, u in enumerate(walk):
-                ui = node_to_idx[u]
-                for j in range(max(0, i - 2), min(len(walk), i + 3)):
+            walk_indices = [node_to_idx[u] for u in walk]
+            w_len = len(walk_indices)
+            for i, ui in enumerate(walk_indices):
+                for j in range(max(0, i - 2), min(w_len, i + 3)):
                     if i != j:
-                        cooccur[ui, node_to_idx[walk[j]]] += 1.0
+                        vi = walk_indices[j]
+                        cooccur_counts[(ui, vi)] += 1.0
+                        row_sums[ui] += 1.0
+                        total_pairs += 1.0
 
-    # PPMI weighting before SVD
-    row_sum = np.maximum(cooccur.sum(axis=1, keepdims=True), 1.0)
-    total = max(float(cooccur.sum()), 1.0)
-    pmi = np.log1p((cooccur * total) / (row_sum * row_sum.T + 1e-6))
+    if not cooccur_counts or total_pairs <= 0.0:
+        return None
 
-    actual_dim = min(dim, len(nodes) - 1, pmi.shape[1] - 1)
+    row_sums = np.maximum(row_sums, 1.0)
+    rows: list[int] = []
+    cols: list[int] = []
+    vals: list[float] = []
+    for (ui, vi), cnt in cooccur_counts.items():
+        pmi_val = float(np.log1p((cnt * total_pairs) / (row_sums[ui] * row_sums[vi] + 1e-6)))
+        if pmi_val > 0.0:
+            rows.append(ui)
+            cols.append(vi)
+            vals.append(pmi_val)
+
+    if not vals:
+        return None
+
+    pmi_sparse = sparse.csr_matrix((vals, (rows, cols)), shape=(n_nodes, n_nodes), dtype=np.float32)
+    actual_dim = min(dim, n_nodes - 1, pmi_sparse.shape[1] - 1)
     if actual_dim < 2:
-        return []
+        return None
 
     svd = TruncatedSVD(n_components=actual_dim, random_state=seed)
-    emb = normalize(svd.fit_transform(pmi))
+    emb = normalize(svd.fit_transform(pmi_sparse)).astype(np.float32, copy=False)
+    return {
+        "nodes": nodes,
+        "node_to_idx": node_to_idx,
+        "emb": emb,
+    }
+
+
+def rank_similar_accounts_from_table(
+    g: nx.MultiDiGraph,
+    table: dict[str, Any],
+    *,
+    target_entity_id: str,
+    top_k: int = 6,
+) -> list[dict[str, Any]]:
+    """Rank nearest account peers from a cached Node2Vec embedding table."""
+    nodes = table["nodes"]
+    node_to_idx = table["node_to_idx"]
+    emb = table["emb"]
+
+    target_nodes = [
+        n
+        for n, a in g.nodes(data=True)
+        if a.get("entity_type") == EntityType.ACCOUNT.value and a.get("entity_id") == target_entity_id
+    ]
+    if not target_nodes or target_nodes[0] not in node_to_idx:
+        return []
+    target_node = target_nodes[0]
 
     t_vec = emb[node_to_idx[target_node]]
     sims = emb @ t_vec
-
     ranked = np.argsort(-sims)
     results: list[dict[str, Any]] = []
     for idx in ranked:
@@ -162,3 +204,26 @@ def compute_node2vec_similar_entities(
         if len(results) >= top_k:
             break
     return results
+
+
+def compute_node2vec_similar_entities(
+    g: nx.MultiDiGraph,
+    *,
+    target_entity_id: str,
+    dim: int = 16,
+    walk_length: int = 8,
+    num_walks: int = 5,
+    top_k: int = 6,
+    seed: int = 42,
+) -> list[dict[str, Any]]:
+    """Compute Node2Vec-style random-walk co-occurrence embeddings via sparse TruncatedSVD and return nearest peers."""
+    table = compute_node2vec_embedding_table(
+        g,
+        dim=dim,
+        walk_length=walk_length,
+        num_walks=num_walks,
+        seed=seed,
+    )
+    if table is None:
+        return []
+    return rank_similar_accounts_from_table(g, table, target_entity_id=target_entity_id, top_k=top_k)
